@@ -1,29 +1,54 @@
 # SkyHive Field Acceptance
 
-iPad field checklist for proving a **new-build SkyHive** is ready to sell. One hive, **five drones**, **fifteen batteries**.
+iPad field checklist for proving a **new-build SkyHive** is ready to sell.
 
-Protocol source: [TectiveJK/Skyhive-Field-Acceptance-Test-Protocol](https://github.com/TectiveJK/Skyhive-Field-Acceptance-Test-Protocol)
+Repository: [github.com/TectiveJK/Skyhive-Field-Acceptance-Test-Protocol](https://github.com/TectiveJK/Skyhive-Field-Acceptance-Test-Protocol)
+
+One hive, **five drones**, **fifteen batteries**. Each test tells the operator what to do, the expected procedure, and the expected result, then records Pass / Fail / Blocked / N/A.
+
+Access is limited to **Tective SSO**. Only Google or Microsoft accounts whose email ends in `@tective.nl` can sign in. Every other address is refused.
 
 ## Open the app
 
-**Live (iPad / field):** [https://skyhive-field-acceptance.apps.grok.bot](https://skyhive-field-acceptance.apps.grok.bot)
+Field iPad: [https://skyhive-field-acceptance.apps.grok.bot](https://skyhive-field-acceptance.apps.grok.bot)
 
-**On the iPad (field use):**
+Sign in with your `@tective.nl` Google or Microsoft account, then **Share → Add to Home Screen**. Records stay in that iPad’s browser.
 
-1. Open the live app above, or confirm **Publish** on this Cursor agent and choose **public**, so the iPad does not need a Cursor login.
-2. Accept the publishing terms if they appear (update Cursor, or publish from [cursor.com](https://cursor.com), if they do not).
-3. Open the app, then **Share → Add to Home Screen**.
-
-Records stay in that iPad’s browser. Use the same device if you want yesterday’s ticks still there.
-
-**On a computer:**
+## Run locally
 
 ```bash
+git clone https://github.com/TectiveJK/Skyhive-Field-Acceptance-Test-Protocol.git
+cd Skyhive-Field-Acceptance-Test-Protocol
 npm install
 npm run dev
 ```
 
-Then open [http://127.0.0.1:4317](http://127.0.0.1:4317).
+Open [http://127.0.0.1:4317](http://127.0.0.1:4317).
+
+With no SSO secrets on this machine, the login screen offers a **sample `@tective.nl` operator** so you can walk the checklist. The published app never uses that sample path.
+
+## Tective SSO
+
+The live app needs these secrets in Cursor (Publish settings → Secrets). Do not put them in the repo or in chat.
+
+| Secret | Used for |
+| --- | --- |
+| `AUTH_SECRET` | Session signing. Use a long random string. |
+| `AUTH_GOOGLE_ID` | Google Cloud OAuth client ID |
+| `AUTH_GOOGLE_SECRET` | Google Cloud OAuth client secret |
+| `AUTH_MICROSOFT_ENTRA_ID_ID` | Microsoft Entra app (client) ID |
+| `AUTH_MICROSOFT_ENTRA_ID_SECRET` | Microsoft Entra client secret |
+
+You can enable Google, Microsoft, or both. After sign-in the app still checks that the email is `@tective.nl`.
+
+Redirect URIs to register with the identity provider:
+
+- `https://skyhive-field-acceptance.apps.grok.bot/api/auth/callback/google`
+- `https://skyhive-field-acceptance.apps.grok.bot/api/auth/callback/microsoft-entra-id`
+- `http://127.0.0.1:4317/api/auth/callback/google` (local)
+- `http://127.0.0.1:4317/api/auth/callback/microsoft-entra-id` (local)
+
+Optional: `AUTH_MICROSOFT_ENTRA_ID_ISSUER` if Tective uses a specific Entra tenant (`https://login.microsoftonline.com/<tenant-id>/v2.0`). The default accepts work accounts and then applies the `@tective.nl` check.
 
 ## What is in the app
 
@@ -44,20 +69,13 @@ This is the field subset of Tective’s Production & Field Acceptance Test Proto
 
 Not in this subset (leave them on the engineering plan): HITL/SITL fault injection, GNSS-denied, and advanced in-flight command modes.
 
-Each test has:
-
-- why it matters for sale
-- what the operator does
-- the expected procedure
-- the expected result
-- Pass / Fail / Blocked / N/A, notes and evidence
-
 ## Field use
 
-1. Start a new SkyHive and enter serial, site, crew and software.
-2. Complete the briefing before the first flight.
-3. Walk tests in order. Ground tests can run first; airborne tests warn until briefing is ticked.
-4. Mark each of the five drones and fifteen battery positions as you go.
-5. Sign off, export JSON, and print the report.
+1. Sign in with a `@tective.nl` account.
+2. Start a new SkyHive and enter serial, site, crew and software.
+3. Complete the briefing before the first flight.
+4. Walk tests in order. Ground tests can run first; airborne tests warn until briefing is ticked.
+5. Mark each of the five drones and fifteen battery positions as you go.
+6. Sign off, export JSON, and print the report.
 
 N/A still needs an engineering reason in the notes. Do not fly a blocked or failed aircraft to “see if it recovers.”

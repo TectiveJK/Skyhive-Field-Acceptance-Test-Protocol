@@ -98,6 +98,12 @@ export interface Session {
   signoff: Signoff
 }
 
+export interface Operator {
+  name: string
+  email: string
+  sample: boolean
+}
+
 export type View =
   | { name: "home" }
   | { name: "unit" }

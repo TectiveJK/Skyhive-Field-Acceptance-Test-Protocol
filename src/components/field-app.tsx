@@ -14,6 +14,7 @@ import {
   Trash2,
 } from "lucide-react"
 import { Button } from "@/components/ui/button"
+import { SignOutButton } from "@/components/sign-out-button"
 import { Input } from "@/components/ui/input"
 import { Textarea } from "@/components/ui/textarea"
 import { Checkbox } from "@/components/ui/checkbox"
@@ -31,9 +32,9 @@ import {
 } from "@/lib/session"
 import { exportSession, loadSessions, saveSessions, upsertSession } from "@/lib/storage"
 import { BRIEFING_ITEMS, CATEGORIES, DRONE_TESTS, PROTOCOL, TESTS } from "@/lib/tests"
-import type { ResultStatus, Session, View } from "@/lib/types"
+import type { Operator, ResultStatus, Session, View } from "@/lib/types"
 
-export function FieldApp() {
+export function FieldApp({ operator }: { operator: Operator }) {
   const [ready, setReady] = useState(false)
   const [sessions, setSessions] = useState<Session[]>([])
   const [activeId, setActiveId] = useState<string | null>(null)
@@ -86,6 +87,7 @@ export function FieldApp() {
   if (!session || view.name === "home") {
     return (
       <HomeScreen
+        operator={operator}
         sessions={sessions}
         onStart={startNew}
         onOpen={openSession}
@@ -146,11 +148,13 @@ export function FieldApp() {
 }
 
 function HomeScreen({
+  operator,
   sessions,
   onStart,
   onOpen,
   onRemove,
 }: {
+  operator: Operator
   sessions: Session[]
   onStart: () => void
   onOpen: (id: string) => void
@@ -160,9 +164,21 @@ function HomeScreen({
     <div className="min-h-dvh bg-paper pb-10">
       <header className="bg-navy px-5 pb-10 pt-[max(1.5rem,env(safe-area-inset-top))] text-white">
         <div className="mx-auto max-w-3xl">
-        <p className="text-xs font-semibold tracking-[0.22em] text-white/60 uppercase">
-          Tective · Quality
-        </p>
+        <div className="flex items-start justify-between gap-3">
+          <p className="text-xs font-semibold tracking-[0.22em] text-white/60 uppercase">
+            Tective · Quality
+          </p>
+          <div className="text-right">
+            <p className="max-w-[16rem] truncate text-xs text-white/80">{operator.email}</p>
+            <SignOutButton className="h-auto px-0 text-xs text-white/70 hover:bg-transparent hover:text-white" />
+          </div>
+        </div>
+        {operator.sample ? (
+          <p className="mt-3 rounded-xl bg-white/10 px-3 py-2 text-xs text-white/80">
+            Sample Tective sign-in for this local copy. Published field use needs a real
+            @tective.nl Google or Microsoft account.
+          </p>
+        ) : null}
         <h1 className="mt-3 max-w-xl font-heading text-3xl leading-tight font-semibold tracking-tight sm:text-4xl">
           SkyHive field acceptance
         </h1>
