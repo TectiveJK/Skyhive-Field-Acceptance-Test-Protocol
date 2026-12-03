@@ -1,5 +1,5 @@
 import type { NextAuthConfig } from "next-auth"
-import { ssoSecret } from "@/lib/sso"
+import { PUBLISHED_APP_ORIGIN, isPublishedHost, ssoSecret } from "@/lib/sso"
 
 export const authConfig = {
   trustHost: true,
@@ -11,6 +11,16 @@ export const authConfig = {
   session: { strategy: "jwt", maxAge: 60 * 60 * 12 },
   providers: [],
   callbacks: {
+    async redirect({ url, baseUrl }) {
+      const origin = isPublishedHost() ? PUBLISHED_APP_ORIGIN : baseUrl
+      if (url.startsWith("/")) return `${origin}${url}`
+      try {
+        if (new URL(url).origin === origin) return url
+      } catch {
+        // Fall through to the canonical origin.
+      }
+      return origin
+    },
     authorized({ auth, request }) {
       const path = request.nextUrl.pathname
       const open =

@@ -1,4 +1,14 @@
 export const ALLOWED_EMAIL_DOMAIN = "tective.nl"
+export const PUBLISHED_APP_ORIGIN = "https://skyhive-field-acceptance.apps.grok.bot"
+
+export function applyAuthEnv() {
+  process.env.AUTH_TRUST_HOST = "true"
+  if (isPublishedHost()) {
+    process.env.AUTH_URL = PUBLISHED_APP_ORIGIN
+  } else if (!process.env.AUTH_URL) {
+    process.env.AUTH_URL = "http://127.0.0.1:4317"
+  }
+}
 
 export function isTectiveEmail(email?: string | null): boolean {
   if (!email) return false
@@ -28,3 +38,5 @@ export function sampleSsoEnabled(): boolean {
 export function ssoSecret(): string | undefined {
   return process.env.AUTH_SECRET
 }
+
+applyAuthEnv()

@@ -39,7 +39,7 @@ The live app needs these secrets in Cursor (Publish settings → Secrets). Do no
 
 After sign-in the app still checks that the email is `@tective.nl`.
 
-Redirect URIs to register with Google:
+Redirect URIs to register with Google (Web client). The live app must use the grok.bot URI, not an internal vercel.app host:
 
 - `https://skyhive-field-acceptance.apps.grok.bot/api/auth/callback/google`
 - `http://127.0.0.1:4317/api/auth/callback/google` (local)
