@@ -46,11 +46,11 @@ Redirect URIs to register with Google (Web client). The live app must use the gr
 
 ## What is in the app
 
-This is the field subset of Tective’s Production & Field Acceptance Test Protocol (draft v1.0). The full protocol has 63 scenarios. This app keeps the 20 tests an operator can run on site that decide whether the unit ships.
+This is the field subset of Tective’s Production & Field Acceptance Test Protocol (draft v1.0). The full protocol has 63 scenarios. This app keeps the 21 tests an operator can run on site that decide whether the unit ships.
 
 | Category | What you prove |
 | --- | --- |
-| Mechanical | Structure, one lift with five drone slots, fifteen carousel indexes, doors |
+| Mechanical | Visual inspection, open hive UI at the unit IP (power on, arm, calibrate until all parts are green), then lift, carousel and battery hatch |
 | Power | Cold start, then hive / SkyCommand / five-drone connectivity |
 | Each drone | Deploy, short flight, camera, store |
 | Batteries | Auto-swap and low-pack no-go |
@@ -65,9 +65,9 @@ Not in this subset (leave them on the engineering plan): HITL/SITL fault injecti
 ## Field use
 
 1. Sign in with a `@tective.nl` account.
-2. Start a new SkyHive and enter serial, site, crew and software.
+2. Start a new SkyHive and enter serial, hive IP, site, crew and software.
 3. Complete the briefing before the first flight.
-4. Walk tests in order. Ground tests can run first; airborne tests warn until briefing is ticked.
+4. Walk tests in order. After visual inspection, **Open hive UI** at the recorded IP, then Power on → Arm → Calibrate. Mechanical checks (lift, carousel, battery hatch) wait until every hive part is green. Ground tests can run first; airborne tests warn until briefing is ticked.
 5. On each test page you can **Edit** Why this test, What you do, and Expected procedure. Those edits stay on this iPad.
 6. **Upload photo** on a test page to keep camera or library pictures with that result.
 7. Mark each of the five drones and fifteen battery positions as you go.

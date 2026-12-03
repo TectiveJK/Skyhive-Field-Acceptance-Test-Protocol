@@ -1,4 +1,6 @@
-import type { Session } from "./types"
+import { emptyHiveUi } from "./hive-ui"
+import { TESTS } from "./tests"
+import type { Session, TestResult } from "./types"
 
 const KEY = "skyhive-fat-sessions-v1"
 
@@ -9,17 +11,29 @@ export function loadSessions(): Session[] {
     if (!raw) return []
     const parsed = JSON.parse(raw) as Session[]
     if (!Array.isArray(parsed)) return []
-    return parsed.map((session) => ({
-      ...session,
-      tests: Object.fromEntries(
-        Object.entries(session.tests ?? {}).map(([id, result]) => [
-          id,
-          { ...result, photos: result.photos ?? [] },
-        ])
-      ),
-    }))
+    return parsed.map(normalizeSession)
   } catch {
     return []
+  }
+}
+
+function emptyResult(): TestResult {
+  return { status: null, notes: "", evidence: "", photos: [], completedAt: null }
+}
+
+function normalizeSession(session: Session): Session {
+  const tests: Record<string, TestResult> = { ...session.tests }
+  for (const test of TESTS) {
+    const existing = tests[test.id]
+    tests[test.id] = existing
+      ? { ...emptyResult(), ...existing, photos: existing.photos ?? [] }
+      : emptyResult()
+  }
+  return {
+    ...session,
+    hiveIp: session.hiveIp ?? "",
+    hiveUi: { ...emptyHiveUi(), ...session.hiveUi },
+    tests,
   }
 }
 

@@ -1,3 +1,4 @@
+import { emptyHiveUi } from "./hive-ui"
 import { DRONE_TESTS, TESTS } from "./tests"
 import type {
   BatterySlot,
@@ -75,6 +76,8 @@ export function createSession(): Session {
     createdAt: now.toISOString(),
     updatedAt: now.toISOString(),
     hiveSerial: "",
+    hiveIp: "",
+    hiveUi: emptyHiveUi(),
     testDate: now.toISOString().slice(0, 10),
     location: "",
     engineer: "",

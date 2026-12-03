@@ -2,7 +2,16 @@ export type ResultStatus = "pass" | "fail" | "blocked" | "na"
 
 export type Phase = "ground" | "airborne" | "closeout"
 
-export type Coverage = "hive" | "drones" | "batteries" | "lifts" | "carousel"
+export type Coverage = "hive" | "drones" | "batteries" | "lifts" | "carousel" | "hiveUi"
+
+export interface HiveUiState {
+  powered: boolean
+  armed: boolean
+  calibrated: boolean
+  poweredAt: string | null
+  armedAt: string | null
+  calibratedAt: string | null
+}
 
 export interface TestDef {
   id: string
@@ -95,6 +104,8 @@ export interface Session {
   createdAt: string
   updatedAt: string
   hiveSerial: string
+  hiveIp: string
+  hiveUi: HiveUiState
   testDate: string
   location: string
   engineer: string

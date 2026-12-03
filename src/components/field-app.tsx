@@ -3,6 +3,7 @@
 /* eslint-disable react-hooks/set-state-in-effect -- sessions hydrate from localStorage after mount */
 import { useEffect, useState, type ReactNode } from "react"
 import { EditableProtocolSection } from "@/components/editable-protocol-section"
+import { HiveUiPanel } from "@/components/hive-ui-panel"
 import { TestPhotos } from "@/components/test-photos"
 import {
   ArrowLeft,
@@ -460,6 +461,17 @@ function UnitScreen({
             placeholder="e.g. SH-024-014"
           />
         </Field>
+        <Field label="Hive IP">
+          <Input
+            className="h-12"
+            value={session.hiveIp ?? ""}
+            inputMode="decimal"
+            autoCapitalize="off"
+            autoCorrect="off"
+            onChange={(event) => patch("hiveIp", event.target.value)}
+            placeholder="192.168.0.50"
+          />
+        </Field>
         <div className="grid gap-4 sm:grid-cols-2">
           <Field label="Test date">
             <Input
@@ -786,6 +798,20 @@ function TestScreen({
           Briefing is not complete. Do not fly this test until the field briefing is ticked.
         </div>
       )}
+      {(test.id === "PHY-02" || test.id === "PHY-03" || test.id === "PHY-04") &&
+        !session.hiveUi?.calibrated && (
+          <div className="rounded-2xl bg-blocked-soft p-4 text-sm text-blocked">
+            Calibrate the hive on Open hive UI first. Lift, carousel and battery hatch
+            stay closed until every part is green.
+            <button
+              type="button"
+              className="mt-2 block font-semibold underline"
+              onClick={() => onNext("PHY-UI")}
+            >
+              Open hive UI
+            </button>
+          </div>
+        )}
 
       <EditableProtocolSection
         title="Why this test"
@@ -909,6 +935,14 @@ function TestScreen({
         </h2>
         <p className="mt-2 text-sm leading-relaxed text-navy">{test.expectedResult}</p>
       </section>
+
+      {test.coverage === "hiveUi" && (
+        <HiveUiPanel
+          session={session}
+          onChange={onChange}
+          onOpenTest={onNext}
+        />
+      )}
 
       {test.coverage === "drones" && (
         <section className="rounded-3xl bg-white p-5 shadow-sm ring-1 ring-navy/10">
@@ -1390,6 +1424,10 @@ function ReportScreen({
             {session.location || "—"}
           </span>
           <span>{session.engineer || "—"}</span>
+          <span>Hive IP: {session.hiveIp || "—"}</span>
+          <span>
+            {session.hiveUi?.calibrated ? "Calibrated · all green" : "Not calibrated"}
+          </span>
         </p>
         <p className="mt-4 text-sm">
           {stats.passed} pass · {stats.failed} fail · {stats.blocked} blocked · {stats.na} N/A · {stats.remaining} open
