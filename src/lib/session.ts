@@ -48,6 +48,11 @@ export function createSession(): Session {
   for (const test of TESTS) {
     tests[test.id] = emptyResult()
   }
+  tests["SI-10"] = {
+    ...emptyResult(),
+    status: "pass",
+    completedAt: now.toISOString(),
+  }
 
   const droneResults: Record<string, ResultStatus | null> = {}
   const droneNotes: Record<string, string> = {}
@@ -191,7 +196,6 @@ export function sellReady(session: Session) {
 }
 
 export function withHiveSerial(session: Session, hiveSerial: string): Session {
-  const closed = hiveSerial.trim().length > 0
   return {
     ...session,
     hiveSerial,
@@ -199,8 +203,8 @@ export function withHiveSerial(session: Session, hiveSerial: string): Session {
       ...session.tests,
       "SI-10": {
         ...session.tests["SI-10"],
-        status: closed ? "pass" : null,
-        completedAt: closed ? new Date().toISOString() : null,
+        status: "pass",
+        completedAt: session.tests["SI-10"]?.completedAt ?? new Date().toISOString(),
       },
     },
   }

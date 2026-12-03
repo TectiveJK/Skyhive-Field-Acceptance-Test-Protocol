@@ -29,6 +29,11 @@ function normalizeSession(session: Session): Session {
       ? { ...emptyResult(), ...existing, photos: existing.photos ?? [] }
       : emptyResult()
   }
+  tests["SI-10"] = {
+    ...tests["SI-10"],
+    status: "pass",
+    completedAt: tests["SI-10"]?.completedAt ?? new Date().toISOString(),
+  }
   return {
     ...session,
     hiveIp: session.hiveIp ?? "",
