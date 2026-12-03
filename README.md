@@ -69,7 +69,7 @@ Not in this subset (leave them on the engineering plan): HITL/SITL fault injecti
 2. Start a new SkyHive and enter serial, hive IP, site, crew and software.
 3. Complete the briefing before the first flight.
 4. Walk tests in order. Start with **SkyHive serial number** (no Pass/Fail pad — entering the serial records it). Then visual inspection and the **SkyHive pre-flight system inspection** (top surface, gripper arms, emergency buttons). **Open hive UI** and Calibrate using GCS. **Power and startup** (cold start and connectivity) come next. Lift, carousel and hatch wait until every hive part is green. Ground tests can run first; airborne tests warn until briefing is ticked.
-5. On each test page you can **Edit** Why this test, What you do, and Expected procedure. Those edits stay on this iPad.
+5. On each test page you can **Edit** Why this test, What you do, and Expected procedure. SI-10, PHY-01 and SI-11 have no Expected procedure or Expected result blocks. Those edits stay on this iPad.
 6. **Upload photo** on a test page to keep camera or library pictures with that result.
 7. Mark each of the five drones and fifteen battery positions as you go.
 8. Sign off, export JSON, and print the report.

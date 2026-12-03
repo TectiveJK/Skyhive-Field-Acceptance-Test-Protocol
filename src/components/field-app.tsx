@@ -697,6 +697,8 @@ function TestScreen({
   }, [testId])
 
   const test = base ? resolveTest(base, edits) : undefined
+  const hideProcedureAndResult =
+    testId === "SI-10" || testId === "PHY-01" || testId === "SI-11"
 
   function patchCopy(patch: ProtocolEdits[string]) {
     if (!base) return
@@ -894,48 +896,52 @@ function TestScreen({
         </ol>
       </EditableProtocolSection>
 
-      <EditableProtocolSection
-        title="Expected procedure"
-        titleClassName="font-heading text-lg font-semibold text-navy"
-        editing={section === "procedure"}
-        onEdit={() => {
-          setProcedureDraft(test.procedure.join("\n"))
-          setSection("procedure")
-        }}
-        onCancel={() => setSection(null)}
-        onSave={() =>
-          patchCopy({
-            procedure: linesToList(procedureDraft).length
-              ? linesToList(procedureDraft)
-              : test.procedure,
-          })
-        }
-        onRestore={() => {
-          setProcedureDraft(base.procedure.join("\n"))
-          patchCopy({ procedure: base.procedure })
-        }}
-        editor={
-          <Textarea
-            className="min-h-40"
-            value={procedureDraft}
-            onChange={(event) => setProcedureDraft(event.target.value)}
-            placeholder="One step per line"
-          />
-        }
-      >
-        <ol className="mt-3 list-decimal space-y-2 pl-5 text-sm leading-relaxed text-navy/90">
-          {test.procedure.map((step) => (
-            <li key={step}>{step}</li>
-          ))}
-        </ol>
-      </EditableProtocolSection>
+      {!hideProcedureAndResult && (
+        <EditableProtocolSection
+          title="Expected procedure"
+          titleClassName="font-heading text-lg font-semibold text-navy"
+          editing={section === "procedure"}
+          onEdit={() => {
+            setProcedureDraft(test.procedure.join("\n"))
+            setSection("procedure")
+          }}
+          onCancel={() => setSection(null)}
+          onSave={() =>
+            patchCopy({
+              procedure: linesToList(procedureDraft).length
+                ? linesToList(procedureDraft)
+                : test.procedure,
+            })
+          }
+          onRestore={() => {
+            setProcedureDraft(base.procedure.join("\n"))
+            patchCopy({ procedure: base.procedure })
+          }}
+          editor={
+            <Textarea
+              className="min-h-40"
+              value={procedureDraft}
+              onChange={(event) => setProcedureDraft(event.target.value)}
+              placeholder="One step per line"
+            />
+          }
+        >
+          <ol className="mt-3 list-decimal space-y-2 pl-5 text-sm leading-relaxed text-navy/90">
+            {test.procedure.map((step) => (
+              <li key={step}>{step}</li>
+            ))}
+          </ol>
+        </EditableProtocolSection>
+      )}
 
-      <section className="rounded-3xl border border-pass/30 bg-pass-soft p-5">
-        <h2 className="font-heading text-lg font-semibold text-pass">
-          Expected result
-        </h2>
-        <p className="mt-2 text-sm leading-relaxed text-navy">{test.expectedResult}</p>
-      </section>
+      {!hideProcedureAndResult && (
+        <section className="rounded-3xl border border-pass/30 bg-pass-soft p-5">
+          <h2 className="font-heading text-lg font-semibold text-pass">
+            Expected result
+          </h2>
+          <p className="mt-2 text-sm leading-relaxed text-navy">{test.expectedResult}</p>
+        </section>
+      )}
 
       {test.id.startsWith("SI-") && (
         <section className="rounded-3xl bg-navy p-5 text-white">
