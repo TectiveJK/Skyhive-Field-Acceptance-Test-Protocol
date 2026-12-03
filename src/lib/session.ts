@@ -176,7 +176,6 @@ export function sellReady(session: Session) {
   const blocked = stats.blocked > 0
   const remaining = stats.remaining > 0
   const assets =
-    drones.allSerials &&
     drones.perTest.every((row) => row.allPass) &&
     batteries.allLifts &&
     batteries.allCarousel

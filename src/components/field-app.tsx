@@ -28,7 +28,6 @@ import {
   batteryCoverage,
   briefingComplete,
   createSession,
-  droneCoverage,
   progress,
   sellReady,
   touch,
@@ -42,7 +41,7 @@ import {
   type ProtocolEdits,
 } from "@/lib/protocol-edits"
 import { exportSession, loadSessions, saveSessions, upsertSession } from "@/lib/storage"
-import { BRIEFING_ITEMS, CATEGORIES, DRONE_TESTS, PROTOCOL, TESTS } from "@/lib/tests"
+import { BRIEFING_ITEMS, CATEGORIES, PROTOCOL, TESTS } from "@/lib/tests"
 import type { Operator, ResultStatus, Session, TestPhoto, View } from "@/lib/types"
 
 export function FieldApp({ operator }: { operator: Operator }) {
@@ -150,12 +149,6 @@ export function FieldApp({ operator }: { operator: Operator }) {
           onBack={() => setView({ name: "tests" })}
           onNext={(testId) => setView({ name: "test", testId })}
         />
-      )}
-      {view.name === "drones" && (
-        <DronesScreen session={session} onChange={persist} />
-      )}
-      {view.name === "batteries" && (
-        <BatteriesScreen session={session} onChange={persist} />
       )}
       {view.name === "signoff" && (
         <SignoffScreen session={session} onChange={persist} onReport={() => setView({ name: "report" })} />
@@ -350,7 +343,7 @@ function SessionShell({
 
       {!hideNav && (
         <nav className="fixed inset-x-0 bottom-0 z-20 border-t border-navy/10 bg-white/95 pb-[env(safe-area-inset-bottom)] backdrop-blur">
-          <div className="mx-auto grid max-w-4xl grid-cols-5">
+          <div className="mx-auto grid max-w-4xl grid-cols-3">
             <NavButton
               label="Unit"
               active={view.name === "unit" || view.name === "briefing"}
@@ -360,16 +353,6 @@ function SessionShell({
               label="Tests"
               active={view.name === "tests"}
               onClick={() => onView({ name: "tests" })}
-            />
-            <NavButton
-              label="Drones"
-              active={view.name === "drones"}
-              onClick={() => onView({ name: "drones" })}
-            />
-            <NavButton
-              label="Batteries"
-              active={view.name === "batteries"}
-              onClick={() => onView({ name: "batteries" })}
             />
             <NavButton
               label="Sign-off"
@@ -413,8 +396,6 @@ function headerTitle(view: View) {
     const test = TESTS.find((item) => item.id === view.testId)
     return test ? `${test.id} · ${test.title}` : "Test"
   }
-  if (view.name === "drones") return "Five drones"
-  if (view.name === "batteries") return "Fifteen batteries"
   if (view.name === "signoff") return "Acceptance sign-off"
   if (view.name === "report") return "Field report"
   return "SkyHive"
@@ -1095,164 +1076,6 @@ function rollupDroneTest(session: Session, testId: string): Session {
   }
 }
 
-function DronesScreen({
-  session,
-  onChange,
-}: {
-  session: Session
-  onChange: (session: Session) => void
-}) {
-  const coverage = droneCoverage(session)
-
-  return (
-    <main className="mx-auto max-w-4xl space-y-4 px-4 py-5">
-      <p className="text-sm text-muted-foreground">
-        Enter serials, then mark each drone against the aircraft tests. {coverage.serials}/5 serials recorded.
-      </p>
-      <div className="space-y-3">
-        {session.drones.map((drone, index) => (
-          <section
-            key={drone.id}
-            className="rounded-3xl bg-white p-4 shadow-sm ring-1 ring-navy/10"
-          >
-            <div className="flex items-center gap-3">
-              <span className="w-8 shrink-0 font-heading text-lg font-semibold text-navy">
-                {drone.id}
-              </span>
-              <Input
-                className="h-12"
-                value={drone.serial}
-                placeholder={`Serial for drone ${index + 1}`}
-                onChange={(event) => {
-                  const drones = session.drones.map((item) =>
-                    item.id === drone.id
-                      ? { ...item, serial: event.target.value }
-                      : item
-                  )
-                  onChange({ ...session, drones })
-                }}
-              />
-            </div>
-            <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-5">
-              {DRONE_TESTS.map((testId) => {
-                const status = drone.results[testId] ?? null
-                return (
-                  <button
-                    key={testId}
-                    type="button"
-                    className="flex min-h-14 touch-manipulation flex-col items-center justify-center rounded-xl bg-paper px-1 py-2"
-                    onClick={() => {
-                      const order: (ResultStatus | null)[] = [
-                        null,
-                        "pass",
-                        "fail",
-                        "blocked",
-                      ]
-                      const nextStatus =
-                        order[(order.indexOf(status) + 1) % order.length] ?? null
-                      const drones = session.drones.map((item) =>
-                        item.id === drone.id
-                          ? {
-                              ...item,
-                              results: { ...item.results, [testId]: nextStatus },
-                            }
-                          : item
-                      )
-                      onChange(rollupDroneTest({ ...session, drones }, testId))
-                    }}
-                  >
-                    <span className="font-mono text-[11px] font-semibold text-navy/70">
-                      {testId}
-                    </span>
-                    <StatusChip status={status} className="mt-1" />
-                  </button>
-                )
-              })}
-            </div>
-          </section>
-        ))}
-      </div>
-    </main>
-  )
-}
-
-function BatteriesScreen({
-  session,
-  onChange,
-}: {
-  session: Session
-  onChange: (session: Session) => void
-}) {
-  const coverage = batteryCoverage(session)
-
-  return (
-    <main className="mx-auto max-w-3xl space-y-5 px-4 py-5">
-      <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-        <Stat label="IDs" value={`${coverage.identified}/15`} />
-        <Stat label="Handled" value={`${coverage.handledPass}/15`} />
-        <Stat label="Lift slots" value={`${coverage.liftsPass}/5`} />
-        <Stat label="Carousel" value={`${coverage.carouselPass}/15`} />
-      </div>
-      <p className="text-sm text-muted-foreground">
-        Tap handling to cycle Open → Pass → Fail → Blocked. This is a field note, not a scored test.
-      </p>
-      <ul className="space-y-2">
-        {session.batteries.map((slot, index) => (
-          <li
-            key={slot.position}
-            className="grid grid-cols-[2.5rem_1fr_1fr_auto] items-center gap-2 rounded-2xl bg-white p-3 shadow-sm ring-1 ring-navy/10"
-          >
-            <span className="text-center font-mono text-sm font-semibold text-navy">
-              {slot.position}
-            </span>
-            <Input
-              className="h-11"
-              placeholder="Battery ID"
-              value={slot.batteryId}
-              onChange={(event) => {
-                const batteries = session.batteries.map((item, itemIndex) =>
-                  itemIndex === index
-                    ? { ...item, batteryId: event.target.value }
-                    : item
-                )
-                onChange({ ...session, batteries })
-              }}
-            />
-            <Input
-              className="h-11"
-              placeholder="Health / SoC"
-              value={slot.healthCharge}
-              onChange={(event) => {
-                const batteries = session.batteries.map((item, itemIndex) =>
-                  itemIndex === index
-                    ? { ...item, healthCharge: event.target.value }
-                    : item
-                )
-                onChange({ ...session, batteries })
-              }}
-            />
-            <button
-              type="button"
-              className="touch-manipulation"
-              onClick={() => {
-                const order: (ResultStatus | null)[] = [null, "pass", "fail", "blocked"]
-                const nextStatus =
-                  order[(order.indexOf(slot.handling) + 1) % order.length] ?? null
-                const batteries = session.batteries.map((item, itemIndex) =>
-                  itemIndex === index ? { ...item, handling: nextStatus } : item
-                )
-                onChange({ ...session, batteries })
-              }}
-            >
-              <StatusChip status={slot.handling} />
-            </button>
-          </li>
-        ))}
-      </ul>
-    </main>
-  )
-}
-
 function Stat({ label, value }: { label: string; value: string }) {
   return (
     <div className="rounded-2xl bg-white px-3 py-3 text-center shadow-sm ring-1 ring-navy/10">
@@ -1272,7 +1095,6 @@ function SignoffScreen({
   onReport: () => void
 }) {
   const stats = progress(session)
-  const drones = droneCoverage(session)
   const batteries = batteryCoverage(session)
   const ready = sellReady(session)
   const sign = session.signoff
@@ -1300,8 +1122,6 @@ function SignoffScreen({
       </section>
 
       <section className="grid grid-cols-2 gap-3">
-        <Stat label="Drones serialised" value={`${drones.serials}/5`} />
-        <Stat label="Batteries identified" value={`${batteries.identified}/15`} />
         <Stat label="Lift slots passed" value={`${batteries.liftsPass}/5`} />
         <Stat label="Carousel passed" value={`${batteries.carouselPass}/15`} />
       </section>
@@ -1509,22 +1329,6 @@ function ReportScreen({
             })}
           </tbody>
         </table>
-        <h2 className="mt-6 font-heading text-lg font-semibold">Drones</h2>
-        <ul className="mt-2 text-sm">
-          {session.drones.map((drone) => (
-            <li key={drone.id}>
-              {drone.id}: {drone.serial || "no serial"}
-            </li>
-          ))}
-        </ul>
-        <h2 className="mt-6 font-heading text-lg font-semibold">Batteries</h2>
-        <ul className="mt-2 columns-2 text-sm">
-          {session.batteries.map((slot) => (
-            <li key={slot.position}>
-              P{slot.position}: {slot.batteryId || "—"} {slot.healthCharge}
-            </li>
-          ))}
-        </ul>
         {session.signoff.defects ? (
           <p className="mt-6 text-sm">
             Defects: {session.signoff.defects}

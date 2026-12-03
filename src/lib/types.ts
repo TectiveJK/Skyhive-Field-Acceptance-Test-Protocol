@@ -141,7 +141,5 @@ export type View =
   | { name: "briefing" }
   | { name: "tests" }
   | { name: "test"; testId: string }
-  | { name: "drones" }
-  | { name: "batteries" }
   | { name: "signoff" }
   | { name: "report" }
