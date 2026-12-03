@@ -40,6 +40,7 @@ import {
   saveProtocolEdits,
   type ProtocolEdits,
 } from "@/lib/protocol-edits"
+import { exportReportPdf } from "@/lib/report-pdf"
 import { exportSession, loadSessions, saveSessions, upsertSession } from "@/lib/storage"
 import { BRIEFING_ITEMS, CATEGORIES, PROTOCOL, TESTS } from "@/lib/tests"
 import type { Operator, ResultStatus, Session, TestPhoto, View } from "@/lib/types"
@@ -1254,15 +1255,30 @@ function ReportScreen({
   onBack: () => void
 }) {
   const stats = progress(session)
+  const [exporting, setExporting] = useState(false)
+
+  async function downloadPdf() {
+    if (exporting) return
+    setExporting(true)
+    try {
+      await exportReportPdf(session)
+    } catch (error) {
+      console.error(error)
+      window.alert("Could not save the PDF. Try again, or export JSON instead.")
+    } finally {
+      setExporting(false)
+    }
+  }
 
   return (
-    <main className="mx-auto max-w-3xl space-y-5 px-4 py-5 print:max-w-none print:px-0">
-      <div className="flex gap-3 print:hidden">
+    <main className="mx-auto max-w-3xl space-y-5 px-4 py-5">
+      <div className="flex gap-3">
         <Button variant="outline" className="h-12" onClick={onBack}>
           Back
         </Button>
-        <Button className="h-12" onClick={() => window.print()}>
-          Export PDF
+        <Button className="h-12" disabled={exporting} onClick={() => void downloadPdf()}>
+          <Download className="size-4" />
+          {exporting ? "Saving PDF…" : "Export PDF"}
         </Button>
       </div>
       <article className="rounded-3xl bg-white p-6 shadow-sm ring-1 ring-navy/10 print:rounded-none print:shadow-none print:ring-0">
