@@ -1,1 +1,63 @@
-# Skyhive-Field-Acceptance-Test-Protocol
+# SkyHive Field Acceptance
+
+iPad field checklist for proving a **new-build SkyHive** is ready to sell. One hive, **five drones**, **fifteen batteries**.
+
+Protocol source: [TectiveJK/Skyhive-Field-Acceptance-Test-Protocol](https://github.com/TectiveJK/Skyhive-Field-Acceptance-Test-Protocol)
+
+## Open the app
+
+**Live (iPad / field):** [https://skyhive-field-acceptance.apps.grok.bot](https://skyhive-field-acceptance.apps.grok.bot)
+
+**On the iPad (field use):**
+
+1. Open the live app above, or confirm **Publish** on this Cursor agent and choose **public**, so the iPad does not need a Cursor login.
+2. Accept the publishing terms if they appear (update Cursor, or publish from [cursor.com](https://cursor.com), if they do not).
+3. Open the app, then **Share → Add to Home Screen**.
+
+Records stay in that iPad’s browser. Use the same device if you want yesterday’s ticks still there.
+
+**On a computer:**
+
+```bash
+npm install
+npm run dev
+```
+
+Then open [http://127.0.0.1:4317](http://127.0.0.1:4317).
+
+## What is in the app
+
+This is the field subset of Tective’s Production & Field Acceptance Test Protocol (draft v1.0). The full protocol has 63 scenarios. This app keeps the 31 tests an operator can run on site that decide whether the unit ships.
+
+| Category | What you prove |
+| --- | --- |
+| Mechanical | Structure, five lifts, fifteen carousel indexes, doors, interlocks |
+| Power | Cold start, inventory of 5 drones / 15 packs, clean restart |
+| Each drone | Identity, health, deploy, short flight, camera, store |
+| Batteries | Inventory, auto-swap, handling from every slot, charging, low-pack no-go |
+| Missions | One corridor, one viewpoint, return-to-hive, mission report |
+| Landing | Precision land each drone; alignment for storage and swap |
+| Fleet | Sequential deploy of all five |
+| SkyCommand | Links and live video |
+| Ground safety | Emergency stop and recovery |
+| Close-out | Full fleet cycle and final inspection |
+
+Not in this subset (leave them on the engineering plan): HITL/SITL fault injection, GNSS-denied, and advanced in-flight command modes.
+
+Each test has:
+
+- why it matters for sale
+- what the operator does
+- the expected procedure
+- the expected result
+- Pass / Fail / Blocked / N/A, notes and evidence
+
+## Field use
+
+1. Start a new SkyHive and enter serial, site, crew and software.
+2. Complete the briefing before the first flight.
+3. Walk tests in order. Ground tests can run first; airborne tests warn until briefing is ticked.
+4. Mark each of the five drones and fifteen battery positions as you go.
+5. Sign off, export JSON, and print the report.
+
+N/A still needs an engineering reason in the notes. Do not fly a blocked or failed aircraft to “see if it recovers.”

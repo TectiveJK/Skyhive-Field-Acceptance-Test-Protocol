@@ -1,0 +1,110 @@
+export type ResultStatus = "pass" | "fail" | "blocked" | "na"
+
+export type Phase = "ground" | "airborne" | "closeout"
+
+export type Coverage = "hive" | "drones" | "batteries" | "lifts" | "carousel"
+
+export interface TestDef {
+  id: string
+  categoryId: string
+  category: string
+  title: string
+  why: string
+  description: string
+  operatorDoes: string[]
+  procedure: string[]
+  expectedResult: string
+  phase: Phase
+  coverage: Coverage
+  duration: string
+}
+
+export interface CategoryDef {
+  id: string
+  title: string
+  summary: string
+}
+
+export interface TestResult {
+  status: ResultStatus | null
+  notes: string
+  evidence: string
+  completedAt: string | null
+}
+
+export interface DroneSlot {
+  id: string
+  serial: string
+  results: Record<string, ResultStatus | null>
+  notes: Record<string, string>
+}
+
+export interface BatterySlot {
+  position: number
+  batteryId: string
+  healthCharge: string
+  handling: ResultStatus | null
+  notes: string
+}
+
+export interface PositionCheck {
+  position: number
+  result: ResultStatus | null
+}
+
+export interface Briefing {
+  operatingArea: boolean
+  authorisations: boolean
+  crewRoles: boolean
+  weatherLimits: boolean
+  emergencyProcedures: boolean
+  safeLandingAreas: boolean
+  stopCriteria: boolean
+}
+
+export interface Signoff {
+  allMandatory: boolean
+  allAssets: boolean
+  safetyReviewed: boolean
+  logsRecorded: boolean
+  engineeringApproval: boolean
+  disposition: "accepted" | "rejected" | "pending" | null
+  defects: string
+  engineerName: string
+  engineerDate: string
+  approverName: string
+  approverDate: string
+}
+
+export interface Session {
+  id: string
+  createdAt: string
+  updatedAt: string
+  hiveSerial: string
+  testDate: string
+  location: string
+  engineer: string
+  crew: string
+  skyCommandBuild: string
+  droneFirmware: string
+  approvedPlan: string
+  weather: string
+  briefing: Briefing
+  tests: Record<string, TestResult>
+  drones: DroneSlot[]
+  batteries: BatterySlot[]
+  liftPositions: PositionCheck[]
+  carouselPositions: PositionCheck[]
+  signoff: Signoff
+}
+
+export type View =
+  | { name: "home" }
+  | { name: "unit" }
+  | { name: "briefing" }
+  | { name: "tests" }
+  | { name: "test"; testId: string }
+  | { name: "drones" }
+  | { name: "batteries" }
+  | { name: "signoff" }
+  | { name: "report" }
