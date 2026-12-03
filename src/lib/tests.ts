@@ -91,22 +91,22 @@ export const TESTS: TestDef[] = [
     categoryId: "phy",
     category: "Mechanical inspection",
     title: "Lift mechanism — five positions",
-    why: "If a storage lift binds or misses its index, that drone cannot be deployed or stored.",
+    why: "If the storage lift binds or misses a slot index, that drone cannot be deployed or stored.",
     description:
-      "Run all five storage lifts. Confirm smooth travel, alignment with the platform, indexing and position feedback.",
+      "Run the one storage lift through all five drone slots. Confirm smooth travel, alignment with the platform, indexing and position feedback.",
     operatorDoes: [
       "Clear people from the moving envelope. Confirm e-stop is reachable.",
-      "Command each of the five lifts through a full up/down cycle from SkyCommand or the service menu.",
+      "Command the lift through a full up/down cycle at each of the five drone slots from SkyCommand or the service menu.",
       "Watch alignment at the platform and at the storage index. Listen for grinding or stalling.",
-      "Tick each lift position in this app as you complete it.",
+      "Tick each drone slot in this app as you complete it.",
     ],
     procedure: [
-      "Select lift 1. Command extend. Confirm the reported position matches the physical stop.",
+      "Select drone slot 1. Command the lift to that slot and extend. Confirm the reported position matches the physical stop.",
       "Command retract. Confirm the bay is clear and feedback reads stored/home.",
-      "Repeat for lifts 2, 3, 4 and 5 without resetting the hive between positions.",
+      "Repeat for drone slots 2, 3, 4 and 5 without resetting the hive between positions.",
     ],
     expectedResult:
-      "All five lifts move smoothly, index correctly, and report the true position. No stall, misalignment or missing feedback.",
+      "The lift moves smoothly at all five drone slots, indexes correctly, and reports the true position. No stall, misalignment or missing feedback.",
     phase: "ground",
     coverage: "lifts",
     duration: "20 min",
@@ -662,7 +662,7 @@ export const TESTS: TestDef[] = [
       "Deploy all five drones in sequence. Confirm selection, order and mechanical coordination.",
     operatorDoes: [
       "Command a sequential five-drone deployment using the operator workflow, not five unrelated clicks if a fleet command exists.",
-      "Watch that the correct drone is selected each time and that lifts/doors do not clash.",
+      "Watch that the correct drone is selected each time and that the lift and doors do not clash.",
     ],
     procedure: [
       "D1–D5 deploy in the commanded order.",
@@ -670,7 +670,7 @@ export const TESTS: TestDef[] = [
       "Fleet page shows five deployed / ready states as designed.",
     ],
     expectedResult:
-      "All five drones deploy in the correct order with coordinated mechanics and no collision of lifts, doors or airframes.",
+      "All five drones deploy in the correct order with coordinated mechanics and no collision of the lift, doors or airframes.",
     phase: "airborne",
     coverage: "drones",
     duration: "20–30 min",
@@ -772,7 +772,7 @@ export const TESTS: TestDef[] = [
     description:
       "Inspect mechanisms, drones, batteries and logs for damage, abnormal wear and unresolved faults.",
     operatorDoes: [
-      "Power down or make mechanics safe. Inspect lifts, carousel, doors, pads, five airframes and fifteen packs.",
+      "Power down or make mechanics safe. Inspect the lift, carousel, doors, pads, five airframes and fifteen packs.",
       "Read the day’s logs for unresolved errors.",
       "List every open defect on Sign-off. Critical/major defects mean the unit is not accepted.",
     ],

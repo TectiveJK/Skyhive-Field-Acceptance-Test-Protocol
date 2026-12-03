@@ -807,7 +807,7 @@ function TestScreen({
       {test.coverage === "lifts" && (
         <section className="rounded-3xl bg-white p-5 shadow-sm ring-1 ring-navy/10">
           <h2 className="mb-3 font-heading font-semibold text-navy">
-            Five lift positions
+            Five drone slots
           </h2>
           <PositionGrid items={session.liftPositions} onChange={setLift} />
         </section>
@@ -982,7 +982,7 @@ function BatteriesScreen({
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
         <Stat label="IDs" value={`${coverage.identified}/15`} />
         <Stat label="Handled" value={`${coverage.handledPass}/15`} />
-        <Stat label="Lifts" value={`${coverage.liftsPass}/5`} />
+        <Stat label="Lift slots" value={`${coverage.liftsPass}/5`} />
         <Stat label="Carousel" value={`${coverage.carouselPass}/15`} />
       </div>
       <p className="text-sm text-muted-foreground">
@@ -1110,7 +1110,7 @@ function SignoffScreen({
       <section className="grid grid-cols-2 gap-3">
         <Stat label="Drones serialised" value={`${drones.serials}/5`} />
         <Stat label="Batteries identified" value={`${batteries.identified}/15`} />
-        <Stat label="Lifts passed" value={`${batteries.liftsPass}/5`} />
+        <Stat label="Lift slots passed" value={`${batteries.liftsPass}/5`} />
         <Stat label="Carousel passed" value={`${batteries.carouselPass}/15`} />
       </section>
 

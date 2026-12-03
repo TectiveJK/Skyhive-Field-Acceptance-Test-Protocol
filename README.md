@@ -56,7 +56,7 @@ This is the field subset of Tective’s Production & Field Acceptance Test Proto
 
 | Category | What you prove |
 | --- | --- |
-| Mechanical | Structure, five lifts, fifteen carousel indexes, doors, interlocks |
+| Mechanical | Structure, one lift with five drone slots, fifteen carousel indexes, doors, interlocks |
 | Power | Cold start, inventory of 5 drones / 15 packs, clean restart |
 | Each drone | Identity, health, deploy, short flight, camera, store |
 | Batteries | Inventory, auto-swap, handling from every slot, charging, low-pack no-go |
