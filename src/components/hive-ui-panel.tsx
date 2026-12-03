@@ -4,7 +4,9 @@ import { useState, type ReactNode } from "react"
 import { ExternalLink, Power, Shield, Target } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
+import { HiveIpDirectory } from "@/components/hive-ip-directory"
 import { emptyHiveUi, hiveUiUrl, HIVE_PARTS, partTone } from "@/lib/hive-ui"
+import type { HiveDirectoryEntry } from "@/lib/hive-directory"
 import type { HiveUiState, Session } from "@/lib/types"
 
 export function HiveUiPanel({
@@ -41,7 +43,7 @@ export function HiveUiPanel({
 
   function openHiveUi() {
     if (!url) {
-      setIpError("Enter the hive IP first, for example 192.168.0.50")
+      setIpError("Enter the hive IP first, or pick a Boardcom address from the directory")
       return
     }
     setIpError(null)
@@ -68,7 +70,7 @@ export function HiveUiPanel({
             inputMode="decimal"
             autoCapitalize="off"
             autoCorrect="off"
-            placeholder="192.168.0.50"
+            placeholder="10.0.2.31"
             onChange={(event) => {
               setIpError(null)
               onChange({ ...session, hiveIp: event.target.value })
@@ -85,6 +87,15 @@ export function HiveUiPanel({
           Open hive UI
         </Button>
       </div>
+
+      <HiveIpDirectory
+        serial={session.hiveSerial}
+        selectedIp={session.hiveIp}
+        onPick={(entry: HiveDirectoryEntry) => {
+          setIpError(null)
+          onChange({ ...session, hiveIp: entry.boardcom })
+        }}
+      />
 
       <div className="rounded-3xl bg-white p-5 shadow-sm ring-1 ring-navy/10">
         <h2 className="font-heading text-lg font-semibold text-navy">Bring the hive up</h2>
