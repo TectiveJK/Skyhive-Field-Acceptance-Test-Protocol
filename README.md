@@ -46,7 +46,7 @@ Redirect URIs to register with Google (Web client). The live app must use the gr
 
 ## What is in the app
 
-This is the field subset of Tective’s Production & Field Acceptance Test Protocol (draft v1.0). The full protocol has 63 scenarios. This app keeps the 25 tests an operator can run on site that decide whether the unit ships.
+This is the field subset of Tective’s Production & Field Acceptance Test Protocol (draft v1.0). The full protocol has 63 scenarios. This app keeps the 26 tests an operator can run on site that decide whether the unit ships.
 
 | Category | What you prove |
 | --- | --- |
@@ -55,7 +55,7 @@ This is the field subset of Tective’s Production & Field Acceptance Test Proto
 | Lift, carousel and hatch | Storage lift, fifteen carousel positions, doors and battery hatch |
 | Each drone | Deploy, short flight, camera, store |
 | Batteries | Auto-swap and low-pack no-go |
-| Missions | One corridor, one viewpoint, return-to-hive |
+| Missions | Corridor, viewpoint, return-to-hive, and cancel during take-off |
 | Landing | Alignment for storage and swap |
 | Fleet | Sequential deploy of all five |
 | Ground safety | Emergency stop and recovery |
@@ -71,6 +71,6 @@ Not in this subset (leave them on the engineering plan): HITL/SITL fault injecti
 4. Walk tests in order. Start with **SkyHive serial number** (no Pass/Fail pad — entering the serial records it). Then visual inspection and the **SkyHive pre-flight system inspection** (top surface, gripper arms, emergency buttons). **Power and startup** comes next: cold start, connectivity, then **Open hive UI** and Calibrate using GCS. Lift, carousel and hatch wait until every hive part is green. Ground tests can run first; airborne tests warn until briefing is ticked.
 5. On each test page you can **Edit** Why this test, What you do, and Expected procedure. SI-10, PHY-01 and SI-11 have no Expected procedure or Expected result blocks. Those edits stay on this iPad.
 6. **Upload photo** on a test page to keep camera or library pictures with that result.
-7. Sign off, export JSON, and print the report.
+7. Sign off, export JSON, and export a PDF of the field report.
 
 N/A still needs an engineering reason in the notes. Do not fly a blocked or failed aircraft to “see if it recovers.”

@@ -1262,7 +1262,7 @@ function ReportScreen({
           Back
         </Button>
         <Button className="h-12" onClick={() => window.print()}>
-          Print / PDF
+          Export PDF
         </Button>
       </div>
       <article className="rounded-3xl bg-white p-6 shadow-sm ring-1 ring-navy/10 print:rounded-none print:shadow-none print:ring-0">

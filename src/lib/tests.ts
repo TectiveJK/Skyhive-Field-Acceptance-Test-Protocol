@@ -37,7 +37,7 @@ export const CATEGORIES: CategoryDef[] = [
   {
     id: "msn",
     title: "Basic missions",
-    summary: "One corridor, one viewpoint, and a mid-mission return.",
+    summary: "Corridor, viewpoint, mid-mission return, and cancel during take-off.",
   },
   {
     id: "lnd",
@@ -522,6 +522,32 @@ export const TESTS: TestDef[] = [
     phase: "airborne",
     coverage: "hive",
     duration: "10–15 min",
+  },
+  {
+    id: "MSN-03",
+    categoryId: "msn",
+    category: "Basic missions",
+    title: "Mission cancellation during take-off",
+    why: "A cancelled take-off has to stop the job and put the drone in a known safe state, not keep climbing or hang on take-off.",
+    description:
+      "Start a mission and cancel it during the take-off phase. Verify that the drone transitions to the defined safe state and that its status is correctly displayed in SkyCommand.",
+    operatorDoes: [
+      "In SkyCommand, start a corridor mission from the hive.",
+      "During take-off, before the drone has reached the first waypoint, cancel the mission.",
+      "Watch the drone leave take-off and go to the safe state SkyCommand is configured to use.",
+      "Check that the status shown in SkyCommand matches that state.",
+    ],
+    procedure: [
+      "Start a corridor mission from the hive.",
+      "Cancel during take-off, before the first waypoint.",
+      "The drone leaves take-off and goes to the configured safe state.",
+      "SkyCommand status matches what the drone is actually doing.",
+    ],
+    expectedResult:
+      "Cancelling during take-off stops the mission. The drone goes to the configured safe state (the mode SkyCommand shows for a cancelled take-off), and the on-screen status matches what the drone is actually doing. It does not continue the mission or freeze on take-off.",
+    phase: "airborne",
+    coverage: "hive",
+    duration: "10 min",
   },
   {
     id: "LND-03",
