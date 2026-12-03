@@ -4,6 +4,7 @@
 import { useEffect, useState, type ReactNode } from "react"
 import { EditableProtocolSection } from "@/components/editable-protocol-section"
 import { HiveUiPanel } from "@/components/hive-ui-panel"
+import { ReflyInspectionGrid } from "@/components/refly-inspection"
 import { TestPhotos } from "@/components/test-photos"
 import {
   ArrowLeft,
@@ -30,6 +31,7 @@ import {
   createSession,
   droneCoverage,
   progress,
+  rollupRefly,
   sellReady,
   touch,
 } from "@/lib/session"
@@ -936,11 +938,42 @@ function TestScreen({
         <p className="mt-2 text-sm leading-relaxed text-navy">{test.expectedResult}</p>
       </section>
 
+      {test.id.startsWith("SI-") && (
+        <section className="rounded-3xl bg-navy p-5 text-white">
+          <p className="text-xs font-semibold tracking-[0.18em] text-white/55 uppercase">
+            SkyHive pre-flight system inspection
+          </p>
+          <p className="mt-2 text-sm text-white/80">
+            Name: {session.engineer.trim() || "—"} · Date: {session.testDate || "—"}
+          </p>
+          {test.id === "SI-10" ? (
+            <label className="mt-4 grid gap-1.5">
+              <span className="text-sm text-white/80">SkyHive serial number</span>
+              <Input
+                className="h-12 border-white/20 bg-white text-navy"
+                value={session.hiveSerial}
+                onChange={(event) =>
+                  onChange({ ...session, hiveSerial: event.target.value })
+                }
+                placeholder="Serial from the plate"
+              />
+            </label>
+          ) : null}
+        </section>
+      )}
+
       {test.coverage === "hiveUi" && (
         <HiveUiPanel
           session={session}
           onChange={onChange}
           onOpenTest={onNext}
+        />
+      )}
+
+      {test.coverage === "refly" && (
+        <ReflyInspectionGrid
+          session={session}
+          onChange={(next) => onChange(rollupRefly(next))}
         />
       )}
 

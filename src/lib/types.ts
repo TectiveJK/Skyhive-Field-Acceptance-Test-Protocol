@@ -2,7 +2,14 @@ export type ResultStatus = "pass" | "fail" | "blocked" | "na"
 
 export type Phase = "ground" | "airborne" | "closeout"
 
-export type Coverage = "hive" | "drones" | "batteries" | "lifts" | "carousel" | "hiveUi"
+export type Coverage =
+  | "hive"
+  | "drones"
+  | "batteries"
+  | "lifts"
+  | "carousel"
+  | "hiveUi"
+  | "refly"
 
 export interface HiveUiState {
   powered: boolean
@@ -117,6 +124,7 @@ export interface Session {
   briefing: Briefing
   tests: Record<string, TestResult>
   drones: DroneSlot[]
+  reflyChecks: Record<string, Record<string, ResultStatus | null>>
   batteries: BatterySlot[]
   liftPositions: PositionCheck[]
   carouselPositions: PositionCheck[]

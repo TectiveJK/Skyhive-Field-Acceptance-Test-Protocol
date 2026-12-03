@@ -11,7 +11,8 @@ export const CATEGORIES: CategoryDef[] = [
   {
     id: "phy",
     title: "Mechanical inspection",
-    summary: "Visual check, open the hive UI and calibrate, then prove lift, carousel and hatch.",
+    summary:
+      "Standard hive and ReFly drone inspection, then hive UI calibrate, lift, carousel and hatch.",
   },
   {
     id: "pwr",
@@ -82,6 +83,84 @@ export const TESTS: TestDef[] = [
     duration: "15–20 min",
   },
   {
+    id: "SI-10",
+    categoryId: "phy",
+    category: "Mechanical inspection",
+    title: "SkyHive serial number",
+    why: "The acceptance record has to match the plate on this hive.",
+    description:
+      "Standard inspection of the hive after each flight campaign. Record the SkyHive serial number. Inspector name and date come from the unit record.",
+    operatorDoes: [
+      "Read the SkyHive serial plate.",
+      "Enter or confirm the serial on the Unit page of this app.",
+      "Confirm name and date of this inspection.",
+    ],
+    procedure: [
+      "Step 1.0 — SkyHive serial number.",
+      "Name and date are the field engineer and test date on this record.",
+    ],
+    expectedResult: "SkyHive serial number is recorded and matches the plate.",
+    phase: "ground",
+    coverage: "hive",
+    duration: "2 min",
+  },
+  {
+    id: "SI-11",
+    categoryId: "phy",
+    category: "Mechanical inspection",
+    title: "Top surface cleanliness",
+    why: "Dirt or foreign objects on the top surface can foul a landing or a gripper.",
+    description:
+      "SKYHIVE PRE-FLIGHT SYSTEM INSPECTION step 1.1: is the top surface of the SkyHive free of dirt or other foreign objects?",
+    operatorDoes: [
+      "Walk the top surface of the hive.",
+      "Remove dirt and foreign objects, or fail the check if you cannot.",
+    ],
+    procedure: ["Step 1.1 — Top surface free of dirt or other foreign objects."],
+    expectedResult: "Top surface is clean. No dirt or foreign objects.",
+    phase: "ground",
+    coverage: "hive",
+    duration: "5 min",
+  },
+  {
+    id: "SI-12",
+    categoryId: "phy",
+    category: "Mechanical inspection",
+    title: "Drone gripper arms",
+    why: "A weak spring or broken gripper will drop or jam a drone.",
+    description:
+      "SKYHIVE PRE-FLIGHT SYSTEM INSPECTION step 1.2: check drone gripper arms. Springs OK? Parts intact? (REF Picture 1.1).",
+    operatorDoes: [
+      "Inspect each gripper arm against Picture 1.1.",
+      "Confirm springs are present and parts are intact.",
+      "Photograph any defect.",
+    ],
+    procedure: ["Step 1.2 — Gripper arms: springs OK, parts intact (REF Picture 1.1)."],
+    expectedResult: "Gripper arms are intact. Springs are serviceable.",
+    phase: "ground",
+    coverage: "hive",
+    duration: "5 min",
+  },
+  {
+    id: "SI-13",
+    categoryId: "phy",
+    category: "Mechanical inspection",
+    title: "Emergency buttons disengaged",
+    why: "An e-stop left in will block power-up and motion.",
+    description:
+      "SKYHIVE PRE-FLIGHT SYSTEM INSPECTION step 1.3: check emergency buttons disengaged (twist anti-clockwise).",
+    operatorDoes: [
+      "Find every emergency button on this hive.",
+      "Twist each anti-clockwise until it is disengaged.",
+      "Confirm none are latched in.",
+    ],
+    procedure: ["Step 1.3 — Emergency buttons disengaged. Twist anti-clockwise."],
+    expectedResult: "All emergency buttons are disengaged.",
+    phase: "ground",
+    coverage: "hive",
+    duration: "2 min",
+  },
+  {
     id: "PHY-UI",
     categoryId: "phy",
     category: "Mechanical inspection",
@@ -93,8 +172,8 @@ export const TESTS: TestDef[] = [
       "Enter the hive IP for this unit. Open hive UI on the same network as the SkyHive.",
       "Power on from the hive UI. Confirm computers come up.",
       "Arm the hive. Keep the envelope clear.",
-      "Calibrate. Wait until lift, carousel, battery hatch, landing pad and computers are all green.",
-      "Then check lift, carousel and battery hatch motion on the following tests.",
+      "Calibrate SkyHive using GCS. Calibration complete? Wait until lift, carousel, battery hatch, landing pad and computers are all green.",
+      "Then deploy and inspect drones, then check lift, carousel and battery hatch motion.",
     ],
     procedure: [
       "Open the hive UI at the recorded IP.",
@@ -103,10 +182,95 @@ export const TESTS: TestDef[] = [
       "Mechanical motion tests (lift, carousel, battery hatch) start only after that green state.",
     ],
     expectedResult:
-      "Hive UI is reachable at the recorded IP. The hive is powered, armed and calibrated, and every part is green.",
+      "Hive UI is reachable at the recorded IP. The hive is powered, armed and calibrated using GCS, and every part is green.",
     phase: "ground",
     coverage: "hiveUi",
     duration: "10–15 min",
+  },
+  {
+    id: "SI-14",
+    categoryId: "phy",
+    category: "Mechanical inspection",
+    title: "Deploy a drone",
+    why: "Each ReFly has to come out of the hive under SkyCommand before you inspect it.",
+    description:
+      "SKYHIVE PRE-FLIGHT SYSTEM INSPECTION: deploy a drone using SkyCommand, Airspace Management tab of the Hive Focus Menu. Repeat for all drones in the system.",
+    operatorDoes: [
+      "Open SkyCommand → Hive Focus Menu → Airspace Management.",
+      "Deploy D1, then D2–D5. Mark each drone in this test.",
+      "Keep people clear of the envelope.",
+    ],
+    procedure: [
+      "Step 1.3 — Deploy a drone using SkyCommand, Airspace Management tab of the Hive Focus Menu.",
+      "Step 1.6 — Repeat for all drones in the system.",
+    ],
+    expectedResult: "All five drones deploy from SkyCommand without a stall or abort.",
+    phase: "ground",
+    coverage: "drones",
+    duration: "15 min",
+  },
+  {
+    id: "SI-15",
+    categoryId: "phy",
+    category: "Mechanical inspection",
+    title: "ReFly drone inspection",
+    why: "A drone that fails this checklist must not go back in the hive or fly.",
+    description:
+      "Perform the ReFly drone inspection on every aircraft. Enter each ReFly serial. Tick every step 2.1–2.16. Step 1.4: checklist passed?",
+    operatorDoes: [
+      "Enter the ReFly serial for drones 1–5.",
+      "Work 2.1 through 2.16 on D1, then repeat on D2–D5.",
+      "Fail the drone on the first failed check. Do not skip a red item.",
+    ],
+    procedure: [
+      "Step 1.4 — Perform drone inspection below. Checklist passed?",
+      "Complete 2.1–2.16 for each of the five ReFly aircraft.",
+    ],
+    expectedResult: "All five ReFly checklists are complete and passed.",
+    phase: "ground",
+    coverage: "refly",
+    duration: "40–50 min",
+  },
+  {
+    id: "SI-16",
+    categoryId: "phy",
+    category: "Mechanical inspection",
+    title: "Place drone on platform",
+    why: "Wrong orientation will jam the lift connector or foul the antenna.",
+    description:
+      "Place the drone on a platform. The lift-connector side must be facing AWAY from the antenna side of the hive (REF Picture 1.2). Repeat for all drones.",
+    operatorDoes: [
+      "After the ReFly inspection, place each drone on the platform.",
+      "Lift-connector side faces away from the antenna side. Check Picture 1.2.",
+      "Mark each drone.",
+    ],
+    procedure: [
+      "Step 1.5 — Place the drone on a platform. Lift-connector side away from the antenna side (REF Picture 1.2).",
+      "Step 1.6 — Repeat for all drones in the system.",
+    ],
+    expectedResult:
+      "All five drones sit on the platform with the lift connector facing away from the antenna side.",
+    phase: "ground",
+    coverage: "drones",
+    duration: "10 min",
+  },
+  {
+    id: "SI-17",
+    categoryId: "phy",
+    category: "Mechanical inspection",
+    title: "All drone checklists passed",
+    why: "The hive is not ready until every ReFly inspection has passed.",
+    description:
+      "SKYHIVE PRE-FLIGHT SYSTEM INSPECTION step 1.7: all drone checklists completed and passed?",
+    operatorDoes: [
+      "Review SI-15. Every ReFly serial is filled and every 2.1–2.16 cell is Pass.",
+      "If any drone failed, this test is Fail.",
+    ],
+    procedure: ["Step 1.7 — All drone checklists completed and passed."],
+    expectedResult: "All five ReFly inspections are complete and passed.",
+    phase: "ground",
+    coverage: "hive",
+    duration: "2 min",
   },
   {
     id: "PHY-02",
