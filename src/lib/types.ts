@@ -9,7 +9,6 @@ export type Coverage =
   | "lifts"
   | "carousel"
   | "hiveUi"
-  | "refly"
 
 export interface HiveUiState {
   powered: boolean
@@ -124,7 +123,6 @@ export interface Session {
   briefing: Briefing
   tests: Record<string, TestResult>
   drones: DroneSlot[]
-  reflyChecks: Record<string, Record<string, ResultStatus | null>>
   batteries: BatterySlot[]
   liftPositions: PositionCheck[]
   carouselPositions: PositionCheck[]

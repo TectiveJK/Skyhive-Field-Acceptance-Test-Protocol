@@ -1,10 +1,4 @@
 import { emptyHiveUi } from "./hive-ui"
-import {
-  ALL_DRONE_CHECKLISTS_TEST_ID,
-  emptyReflyChecks,
-  REFLY_CHECKS,
-  REFLY_TEST_ID,
-} from "./standard-inspection"
 import { DRONE_TESTS, TESTS } from "./tests"
 import type {
   BatterySlot,
@@ -95,7 +89,6 @@ export function createSession(): Session {
     briefing: emptyBriefing(),
     tests,
     drones,
-    reflyChecks: emptyReflyChecks(),
     batteries,
     liftPositions: [1, 2, 3, 4, 5].map((position) => ({
       position,
@@ -119,45 +112,6 @@ export function testStatus(session: Session, testId: string): ResultStatus | nul
 
 export function isClosed(status: ResultStatus | null): boolean {
   return status !== null
-}
-
-function combineStatuses(statuses: (ResultStatus | null)[]): ResultStatus | null {
-  if (statuses.some((status) => status === "fail")) return "fail"
-  if (statuses.some((status) => status === null)) return null
-  if (statuses.some((status) => status === "blocked")) return "blocked"
-  if (statuses.every((status) => status === "pass")) return "pass"
-  return "na"
-}
-
-export function rollupRefly(session: Session): Session {
-  const droneStatuses = session.drones.map((drone) => {
-    const row = session.reflyChecks[drone.id] ?? {}
-    const checks = REFLY_CHECKS.map((check) => row[check.id] ?? null)
-    const checkStatus = combineStatuses(checks)
-    if (checkStatus === "fail") return "fail"
-    if (!drone.serial.trim()) return null
-    return checkStatus
-  })
-  const status = combineStatuses(droneStatuses)
-  const stamp = status ? new Date().toISOString() : null
-  return {
-    ...session,
-    tests: {
-      ...session.tests,
-      [REFLY_TEST_ID]: {
-        ...session.tests[REFLY_TEST_ID],
-        status,
-        completedAt: status ? stamp : session.tests[REFLY_TEST_ID]?.completedAt ?? null,
-      },
-      [ALL_DRONE_CHECKLISTS_TEST_ID]: {
-        ...session.tests[ALL_DRONE_CHECKLISTS_TEST_ID],
-        status,
-        completedAt: status
-          ? stamp
-          : session.tests[ALL_DRONE_CHECKLISTS_TEST_ID]?.completedAt ?? null,
-      },
-    },
-  }
 }
 
 export function progress(session: Session) {

@@ -1,5 +1,4 @@
 import { emptyHiveUi } from "./hive-ui"
-import { emptyReflyChecks, REFLY_CHECKS } from "./standard-inspection"
 import { TESTS } from "./tests"
 import type { Session, TestResult } from "./types"
 
@@ -30,18 +29,10 @@ function normalizeSession(session: Session): Session {
       ? { ...emptyResult(), ...existing, photos: existing.photos ?? [] }
       : emptyResult()
   }
-  const reflyChecks = emptyReflyChecks()
-  for (const droneId of Object.keys(reflyChecks)) {
-    const existing = session.reflyChecks?.[droneId] ?? {}
-    for (const check of REFLY_CHECKS) {
-      reflyChecks[droneId][check.id] = existing[check.id] ?? null
-    }
-  }
   return {
     ...session,
     hiveIp: session.hiveIp ?? "",
     hiveUi: { ...emptyHiveUi(), ...session.hiveUi },
-    reflyChecks,
     tests,
   }
 }

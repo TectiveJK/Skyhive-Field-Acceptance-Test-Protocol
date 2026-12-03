@@ -4,7 +4,6 @@
 import { useEffect, useState, type ReactNode } from "react"
 import { EditableProtocolSection } from "@/components/editable-protocol-section"
 import { HiveUiPanel } from "@/components/hive-ui-panel"
-import { ReflyInspectionGrid } from "@/components/refly-inspection"
 import { TestPhotos } from "@/components/test-photos"
 import {
   ArrowLeft,
@@ -31,7 +30,6 @@ import {
   createSession,
   droneCoverage,
   progress,
-  rollupRefly,
   sellReady,
   touch,
   withHiveSerial,
@@ -968,13 +966,6 @@ function TestScreen({
           session={session}
           onChange={onChange}
           onOpenTest={onNext}
-        />
-      )}
-
-      {test.coverage === "refly" && (
-        <ReflyInspectionGrid
-          session={session}
-          onChange={(next) => onChange(rollupRefly(next))}
         />
       )}
 

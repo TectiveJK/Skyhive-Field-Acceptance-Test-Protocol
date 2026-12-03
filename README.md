@@ -46,12 +46,13 @@ Redirect URIs to register with Google (Web client). The live app must use the gr
 
 ## What is in the app
 
-This is the field subset of Tective’s Production & Field Acceptance Test Protocol (draft v1.0). The full protocol has 63 scenarios. This app keeps the 29 tests an operator can run on site that decide whether the unit ships.
+This is the field subset of Tective’s Production & Field Acceptance Test Protocol (draft v1.0). The full protocol has 63 scenarios. This app keeps the 25 tests an operator can run on site that decide whether the unit ships.
 
 | Category | What you prove |
 | --- | --- |
-| Mechanical | SkyHive serial first; visual inspection; pre-flight hive checks (top surface, gripper arms, e-stop); hive UI calibrate; deploy; ReFly drone inspection 2.1–2.16 on all five aircraft; place drones on the platform; then lift, carousel and battery hatch |
-| Power | Cold start, then hive / SkyCommand / five-drone connectivity |
+| Mechanical | SkyHive serial first; visual inspection; pre-flight hive checks (top surface, gripper arms, e-stop); then open hive UI and calibrate |
+| Power | After Open hive UI: cold start, then hive / SkyCommand / five-drone connectivity |
+| Lift, carousel and hatch | Storage lift, fifteen carousel positions, doors and battery hatch |
 | Each drone | Deploy, short flight, camera, store |
 | Batteries | Auto-swap and low-pack no-go |
 | Missions | One corridor, one viewpoint, return-to-hive |
@@ -67,7 +68,7 @@ Not in this subset (leave them on the engineering plan): HITL/SITL fault injecti
 1. Sign in with a `@tective.nl` account.
 2. Start a new SkyHive and enter serial, hive IP, site, crew and software.
 3. Complete the briefing before the first flight.
-4. Walk tests in order. Start with **SkyHive serial number** (no Pass/Fail pad — entering the serial records it). Then visual inspection and the **SkyHive pre-flight system inspection** (top surface, gripper arms, emergency buttons). **Open hive UI** and Calibrate using GCS. Deploy each drone, run the **ReFly drone inspection** (2.1–2.16) on all five, then place each drone on the platform with the lift connector away from the antenna. Mechanical checks (lift, carousel, battery hatch) wait until every hive part is green. Ground tests can run first; airborne tests warn until briefing is ticked.
+4. Walk tests in order. Start with **SkyHive serial number** (no Pass/Fail pad — entering the serial records it). Then visual inspection and the **SkyHive pre-flight system inspection** (top surface, gripper arms, emergency buttons). **Open hive UI** and Calibrate using GCS. **Power and startup** (cold start and connectivity) come next. Lift, carousel and hatch wait until every hive part is green. Ground tests can run first; airborne tests warn until briefing is ticked.
 5. On each test page you can **Edit** Why this test, What you do, and Expected procedure. Those edits stay on this iPad.
 6. **Upload photo** on a test page to keep camera or library pictures with that result.
 7. Mark each of the five drones and fifteen battery positions as you go.

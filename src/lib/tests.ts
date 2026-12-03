@@ -12,12 +12,17 @@ export const CATEGORIES: CategoryDef[] = [
     id: "phy",
     title: "Mechanical inspection",
     summary:
-      "Standard hive and ReFly drone inspection, then hive UI calibrate, lift, carousel and hatch.",
+      "Serial, visual check, gripper arms and e-stop, then open the hive UI and calibrate.",
   },
   {
     id: "pwr",
     title: "Power and startup",
     summary: "Cold start, then hive, SkyCommand and five-drone links.",
+  },
+  {
+    id: "mot",
+    title: "Lift, carousel and hatch",
+    summary: "After the hive is up, prove the storage lift, carousel and hatches.",
   },
   {
     id: "drn",
@@ -173,7 +178,7 @@ export const TESTS: TestDef[] = [
       "Power on from the hive UI. Confirm computers come up.",
       "Arm the hive. Keep the envelope clear.",
       "Calibrate SkyHive using GCS. Calibration complete? Wait until lift, carousel, battery hatch, landing pad and computers are all green.",
-      "Then deploy and inspect drones, then check lift, carousel and battery hatch motion.",
+      "Then cold start and connectivity, then check lift, carousel and battery hatch motion.",
     ],
     procedure: [
       "Open the hive UI at the recorded IP.",
@@ -186,165 +191,6 @@ export const TESTS: TestDef[] = [
     phase: "ground",
     coverage: "hiveUi",
     duration: "10–15 min",
-  },
-  {
-    id: "SI-14",
-    categoryId: "phy",
-    category: "Mechanical inspection",
-    title: "Deploy a drone",
-    why: "Each ReFly has to come out of the hive under SkyCommand before you inspect it.",
-    description:
-      "SKYHIVE PRE-FLIGHT SYSTEM INSPECTION: deploy a drone using SkyCommand, Airspace Management tab of the Hive Focus Menu. Repeat for all drones in the system.",
-    operatorDoes: [
-      "Open SkyCommand → Hive Focus Menu → Airspace Management.",
-      "Deploy D1, then D2–D5. Mark each drone in this test.",
-      "Keep people clear of the envelope.",
-    ],
-    procedure: [
-      "Step 1.3 — Deploy a drone using SkyCommand, Airspace Management tab of the Hive Focus Menu.",
-      "Step 1.6 — Repeat for all drones in the system.",
-    ],
-    expectedResult: "All five drones deploy from SkyCommand without a stall or abort.",
-    phase: "ground",
-    coverage: "drones",
-    duration: "15 min",
-  },
-  {
-    id: "SI-15",
-    categoryId: "phy",
-    category: "Mechanical inspection",
-    title: "ReFly drone inspection",
-    why: "A drone that fails this checklist must not go back in the hive or fly.",
-    description:
-      "Perform the ReFly drone inspection on every aircraft. Enter each ReFly serial. Tick every step 2.1–2.16. Step 1.4: checklist passed?",
-    operatorDoes: [
-      "Enter the ReFly serial for drones 1–5.",
-      "Work 2.1 through 2.16 on D1, then repeat on D2–D5.",
-      "Fail the drone on the first failed check. Do not skip a red item.",
-    ],
-    procedure: [
-      "Step 1.4 — Perform drone inspection below. Checklist passed?",
-      "Complete 2.1–2.16 for each of the five ReFly aircraft.",
-    ],
-    expectedResult: "All five ReFly checklists are complete and passed.",
-    phase: "ground",
-    coverage: "refly",
-    duration: "40–50 min",
-  },
-  {
-    id: "SI-16",
-    categoryId: "phy",
-    category: "Mechanical inspection",
-    title: "Place drone on platform",
-    why: "Wrong orientation will jam the lift connector or foul the antenna.",
-    description:
-      "Place the drone on a platform. The lift-connector side must be facing AWAY from the antenna side of the hive (REF Picture 1.2). Repeat for all drones.",
-    operatorDoes: [
-      "After the ReFly inspection, place each drone on the platform.",
-      "Lift-connector side faces away from the antenna side. Check Picture 1.2.",
-      "Mark each drone.",
-    ],
-    procedure: [
-      "Step 1.5 — Place the drone on a platform. Lift-connector side away from the antenna side (REF Picture 1.2).",
-      "Step 1.6 — Repeat for all drones in the system.",
-    ],
-    expectedResult:
-      "All five drones sit on the platform with the lift connector facing away from the antenna side.",
-    phase: "ground",
-    coverage: "drones",
-    duration: "10 min",
-  },
-  {
-    id: "SI-17",
-    categoryId: "phy",
-    category: "Mechanical inspection",
-    title: "All drone checklists passed",
-    why: "The hive is not ready until every ReFly inspection has passed.",
-    description:
-      "SKYHIVE PRE-FLIGHT SYSTEM INSPECTION step 1.7: all drone checklists completed and passed?",
-    operatorDoes: [
-      "Review SI-15. Every ReFly serial is filled and every 2.1–2.16 cell is Pass.",
-      "If any drone failed, this test is Fail.",
-    ],
-    procedure: ["Step 1.7 — All drone checklists completed and passed."],
-    expectedResult: "All five ReFly inspections are complete and passed.",
-    phase: "ground",
-    coverage: "hive",
-    duration: "2 min",
-  },
-  {
-    id: "PHY-02",
-    categoryId: "phy",
-    category: "Mechanical inspection",
-    title: "Lift mechanism — five positions",
-    why: "If the storage lift binds or misses a slot index, that drone cannot be deployed or stored.",
-    description:
-      "Run the one storage lift through all five drone slots. Confirm smooth travel, alignment with the platform, indexing and position feedback.",
-    operatorDoes: [
-      "Clear people from the moving envelope. Confirm e-stop is reachable.",
-      "Command the lift through a full up/down cycle at each of the five drone slots from SkyCommand or the service menu.",
-      "Watch alignment at the platform and at the storage index. Listen for grinding or stalling.",
-      "Tick each drone slot in this app as you complete it.",
-    ],
-    procedure: [
-      "Select drone slot 1. Command the lift to that slot and extend. Confirm the reported position matches the physical stop.",
-      "Command retract. Confirm the bay is clear and feedback reads stored/home.",
-      "Repeat for drone slots 2, 3, 4 and 5 without resetting the hive between positions.",
-    ],
-    expectedResult:
-      "The lift moves smoothly at all five drone slots, indexes correctly, and reports the true position. No stall, misalignment or missing feedback.",
-    phase: "ground",
-    coverage: "lifts",
-    duration: "20 min",
-  },
-  {
-    id: "PHY-03",
-    categoryId: "phy",
-    category: "Mechanical inspection",
-    title: "Battery carousel — fifteen positions",
-    why: "The carousel is the battery store. A missed index means a wrong pack or a jam.",
-    description:
-      "Index the carousel through all fifteen positions. Confirm alignment, identification and smooth movement.",
-    operatorDoes: [
-      "Confirm no drone is on the swap mechanism. Keep hands clear of the carousel.",
-      "Command the carousel to each position in order, 1 through 15.",
-      "At every stop, confirm the physical slot matches the commanded number and that the ID is readable.",
-      "Tick each position in this app.",
-    ],
-    procedure: [
-      "Home the carousel, then step one position at a time.",
-      "Pause at each detent. Check alignment marks, sensor feedback and battery ID if a pack is fitted.",
-      "Complete a full revolution and return to position 1 without a stall or skip.",
-    ],
-    expectedResult:
-      "All 15 positions index, align and identify correctly. Motion is smooth. No skipped or doubled stops.",
-    phase: "ground",
-    coverage: "carousel",
-    duration: "25 min",
-  },
-  {
-    id: "PHY-04",
-    categoryId: "phy",
-    category: "Mechanical inspection",
-    title: "Doors and hatches",
-    why: "A door that does not close or report position will block deployment or leave the hive open in weather.",
-    description:
-      "Cycle every door and hatch several times. Confirm motion, closed/open feedback and interlocks.",
-    operatorDoes: [
-      "Identify every powered door and hatch on this unit.",
-      "Command open and close at least three times each.",
-      "Confirm the on-screen state matches what you see, and that a door cannot be commanded while an interlock forbids it.",
-    ],
-    procedure: [
-      "Open. Confirm end-stop and ‘open’ feedback.",
-      "Close. Confirm seal/latch and ‘closed’ feedback.",
-      "Repeat the cycle three times. Attempt a conflicting command only if the interlock is designed to reject it on the ground.",
-    ],
-    expectedResult:
-      "Every door and hatch opens and closes repeatedly, reports the correct state, and respects interlocks.",
-    phase: "ground",
-    coverage: "hive",
-    duration: "10 min",
   },
   {
     id: "PWR-01",
@@ -387,6 +233,80 @@ export const TESTS: TestDef[] = [
     ],
     expectedResult:
       "Hive, SkyCommand and all five drones remain in communication for the check.",
+    phase: "ground",
+    coverage: "hive",
+    duration: "10 min",
+  },
+  {
+    id: "PHY-02",
+    categoryId: "mot",
+    category: "Lift, carousel and hatch",
+    title: "Lift mechanism — five positions",
+    why: "If the storage lift binds or misses a slot index, that drone cannot be deployed or stored.",
+    description:
+      "Run the one storage lift through all five drone slots. Confirm smooth travel, alignment with the platform, indexing and position feedback.",
+    operatorDoes: [
+      "Clear people from the moving envelope. Confirm e-stop is reachable.",
+      "Command the lift through a full up/down cycle at each of the five drone slots from SkyCommand or the service menu.",
+      "Watch alignment at the platform and at the storage index. Listen for grinding or stalling.",
+      "Tick each drone slot in this app as you complete it.",
+    ],
+    procedure: [
+      "Select drone slot 1. Command the lift to that slot and extend. Confirm the reported position matches the physical stop.",
+      "Command retract. Confirm the bay is clear and feedback reads stored/home.",
+      "Repeat for drone slots 2, 3, 4 and 5 without resetting the hive between positions.",
+    ],
+    expectedResult:
+      "The lift moves smoothly at all five drone slots, indexes correctly, and reports the true position. No stall, misalignment or missing feedback.",
+    phase: "ground",
+    coverage: "lifts",
+    duration: "20 min",
+  },
+  {
+    id: "PHY-03",
+    categoryId: "mot",
+    category: "Lift, carousel and hatch",
+    title: "Battery carousel — fifteen positions",
+    why: "The carousel is the battery store. A missed index means a wrong pack or a jam.",
+    description:
+      "Index the carousel through all fifteen positions. Confirm alignment, identification and smooth movement.",
+    operatorDoes: [
+      "Confirm no drone is on the swap mechanism. Keep hands clear of the carousel.",
+      "Command the carousel to each position in order, 1 through 15.",
+      "At every stop, confirm the physical slot matches the commanded number and that the ID is readable.",
+      "Tick each position in this app.",
+    ],
+    procedure: [
+      "Home the carousel, then step one position at a time.",
+      "Pause at each detent. Check alignment marks, sensor feedback and battery ID if a pack is fitted.",
+      "Complete a full revolution and return to position 1 without a stall or skip.",
+    ],
+    expectedResult:
+      "All 15 positions index, align and identify correctly. Motion is smooth. No skipped or doubled stops.",
+    phase: "ground",
+    coverage: "carousel",
+    duration: "25 min",
+  },
+  {
+    id: "PHY-04",
+    categoryId: "mot",
+    category: "Lift, carousel and hatch",
+    title: "Doors and hatches",
+    why: "A door that does not close or report position will block deployment or leave the hive open in weather.",
+    description:
+      "Cycle every door and hatch several times. Confirm motion, closed/open feedback and interlocks.",
+    operatorDoes: [
+      "Identify every powered door and hatch on this unit.",
+      "Command open and close at least three times each.",
+      "Confirm the on-screen state matches what you see, and that a door cannot be commanded while an interlock forbids it.",
+    ],
+    procedure: [
+      "Open. Confirm end-stop and ‘open’ feedback.",
+      "Close. Confirm seal/latch and ‘closed’ feedback.",
+      "Repeat the cycle three times. Attempt a conflicting command only if the interlock is designed to reject it on the ground.",
+    ],
+    expectedResult:
+      "Every door and hatch opens and closes repeatedly, reports the correct state, and respects interlocks.",
     phase: "ground",
     coverage: "hive",
     duration: "10 min",
