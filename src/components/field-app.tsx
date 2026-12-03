@@ -34,6 +34,7 @@ import {
   rollupRefly,
   sellReady,
   touch,
+  withHiveSerial,
 } from "@/lib/session"
 import {
   linesToList,
@@ -459,7 +460,7 @@ function UnitScreen({
           <Input
             className="h-12"
             value={session.hiveSerial}
-            onChange={(event) => patch("hiveSerial", event.target.value)}
+            onChange={(event) => onChange(withHiveSerial(session, event.target.value))}
             placeholder="e.g. SH-024-014"
           />
         </Field>
@@ -953,7 +954,7 @@ function TestScreen({
                 className="h-12 border-white/20 bg-white text-navy"
                 value={session.hiveSerial}
                 onChange={(event) =>
-                  onChange({ ...session, hiveSerial: event.target.value })
+                  onChange(withHiveSerial(session, event.target.value))
                 }
                 placeholder="Serial from the plate"
               />
@@ -1015,41 +1016,45 @@ function TestScreen({
         </section>
       )}
 
-      <TestPhotos
-        photos={result.photos ?? []}
-        onChange={(photos: TestPhoto[]) =>
-          onChange({
-            ...session,
-            tests: {
-              ...session.tests,
-              [testId]: { ...result, photos },
-            },
-          })
-        }
-      />
+      {test.id !== "SI-10" && (
+        <TestPhotos
+          photos={result.photos ?? []}
+          onChange={(photos: TestPhoto[]) =>
+            onChange({
+              ...session,
+              tests: {
+                ...session.tests,
+                [testId]: { ...result, photos },
+              },
+            })
+          }
+        />
+      )}
 
-      <section className="rounded-3xl bg-white p-5 shadow-sm ring-1 ring-navy/10">
-        <h2 className="mb-3 font-heading font-semibold text-navy">Result</h2>
-        <ResultPad value={result.status} onChange={setStatus} />
-        <div className="mt-4 grid gap-3">
-          <Field label="Evidence / defect ID">
-            <Input
-              className="h-12"
-              value={result.evidence}
-              onChange={(event) => setEvidence(event.target.value)}
-              placeholder="Photo name, log ID, defect number"
-            />
-          </Field>
-          <Field label="Actual result / notes">
-            <Textarea
-              className="min-h-28"
-              value={result.notes}
-              onChange={(event) => setNotes(event.target.value)}
-              placeholder="What you saw. What you did. What failed."
-            />
-          </Field>
-        </div>
-      </section>
+      {test.id !== "SI-10" && (
+        <section className="rounded-3xl bg-white p-5 shadow-sm ring-1 ring-navy/10">
+          <h2 className="mb-3 font-heading font-semibold text-navy">Result</h2>
+          <ResultPad value={result.status} onChange={setStatus} />
+          <div className="mt-4 grid gap-3">
+            <Field label="Evidence / defect ID">
+              <Input
+                className="h-12"
+                value={result.evidence}
+                onChange={(event) => setEvidence(event.target.value)}
+                placeholder="Photo name, log ID, defect number"
+              />
+            </Field>
+            <Field label="Actual result / notes">
+              <Textarea
+                className="min-h-28"
+                value={result.notes}
+                onChange={(event) => setNotes(event.target.value)}
+                placeholder="What you saw. What you did. What failed."
+              />
+            </Field>
+          </div>
+        </section>
+      )}
 
       <div className="grid grid-cols-2 gap-3">
         <Button variant="outline" className="h-14 rounded-2xl text-base" onClick={onBack}>

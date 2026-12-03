@@ -58,6 +58,28 @@ export const CATEGORIES: CategoryDef[] = [
 
 export const TESTS: TestDef[] = [
   {
+    id: "SI-10",
+    categoryId: "phy",
+    category: "Mechanical inspection",
+    title: "SkyHive serial number",
+    why: "The acceptance record has to match the plate on this hive.",
+    description:
+      "Standard inspection of the hive after each flight campaign. Record the SkyHive serial number. Inspector name and date come from the unit record.",
+    operatorDoes: [
+      "Read the SkyHive serial plate.",
+      "Enter or confirm the serial on this page.",
+      "Confirm name and date of this inspection.",
+    ],
+    procedure: [
+      "Step 1.0 — SkyHive serial number.",
+      "Name and date are the field engineer and test date on this record.",
+    ],
+    expectedResult: "SkyHive serial number is recorded and matches the plate.",
+    phase: "ground",
+    coverage: "hive",
+    duration: "2 min",
+  },
+  {
     id: "PHY-01",
     categoryId: "phy",
     category: "Mechanical inspection",
@@ -81,28 +103,6 @@ export const TESTS: TestDef[] = [
     phase: "ground",
     coverage: "hive",
     duration: "15–20 min",
-  },
-  {
-    id: "SI-10",
-    categoryId: "phy",
-    category: "Mechanical inspection",
-    title: "SkyHive serial number",
-    why: "The acceptance record has to match the plate on this hive.",
-    description:
-      "Standard inspection of the hive after each flight campaign. Record the SkyHive serial number. Inspector name and date come from the unit record.",
-    operatorDoes: [
-      "Read the SkyHive serial plate.",
-      "Enter or confirm the serial on the Unit page of this app.",
-      "Confirm name and date of this inspection.",
-    ],
-    procedure: [
-      "Step 1.0 — SkyHive serial number.",
-      "Name and date are the field engineer and test date on this record.",
-    ],
-    expectedResult: "SkyHive serial number is recorded and matches the plate.",
-    phase: "ground",
-    coverage: "hive",
-    duration: "2 min",
   },
   {
     id: "SI-11",

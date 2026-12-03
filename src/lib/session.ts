@@ -237,6 +237,22 @@ export function sellReady(session: Session) {
   }
 }
 
+export function withHiveSerial(session: Session, hiveSerial: string): Session {
+  const closed = hiveSerial.trim().length > 0
+  return {
+    ...session,
+    hiveSerial,
+    tests: {
+      ...session.tests,
+      "SI-10": {
+        ...session.tests["SI-10"],
+        status: closed ? "pass" : null,
+        completedAt: closed ? new Date().toISOString() : null,
+      },
+    },
+  }
+}
+
 export function touch(session: Session): Session {
   return { ...session, updatedAt: new Date().toISOString() }
 }
