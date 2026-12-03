@@ -5,8 +5,6 @@ export function applyAuthEnv() {
   process.env.AUTH_TRUST_HOST = "true"
   if (isPublishedHost()) {
     process.env.AUTH_URL = PUBLISHED_APP_ORIGIN
-  } else if (!process.env.AUTH_URL) {
-    process.env.AUTH_URL = "http://127.0.0.1:4317"
   }
 }
 
