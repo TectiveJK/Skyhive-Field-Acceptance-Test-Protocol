@@ -51,8 +51,7 @@ This is the field subset of Tective’s Production & Field Acceptance Test Proto
 | Category | What you prove |
 | --- | --- |
 | Mechanical | SkyHive serial first; visual inspection; pre-flight hive checks (top surface, gripper arms, e-stop) |
-| Power | Cold start and hive / SkyCommand / five-drone connectivity, before Open hive UI |
-| Open hive UI | Power on, arm and calibrate until every part is green |
+| Power | Cold start, hive / SkyCommand / five-drone connectivity, then Open hive UI and calibrate |
 | Lift, carousel and hatch | Storage lift, fifteen carousel positions, doors and battery hatch |
 | Each drone | Deploy, short flight, camera, store |
 | Batteries | Auto-swap and low-pack no-go |
@@ -69,7 +68,7 @@ Not in this subset (leave them on the engineering plan): HITL/SITL fault injecti
 1. Sign in with a `@tective.nl` account.
 2. Start a new SkyHive and enter serial, hive IP, site, crew and software.
 3. Complete the briefing before the first flight.
-4. Walk tests in order. Start with **SkyHive serial number** (no Pass/Fail pad — entering the serial records it). Then visual inspection and the **SkyHive pre-flight system inspection** (top surface, gripper arms, emergency buttons). **Power and startup** (cold start and connectivity) come next, then **Open hive UI** and Calibrate using GCS. Lift, carousel and hatch wait until every hive part is green. Ground tests can run first; airborne tests warn until briefing is ticked.
+4. Walk tests in order. Start with **SkyHive serial number** (no Pass/Fail pad — entering the serial records it). Then visual inspection and the **SkyHive pre-flight system inspection** (top surface, gripper arms, emergency buttons). **Power and startup** comes next: cold start, connectivity, then **Open hive UI** and Calibrate using GCS. Lift, carousel and hatch wait until every hive part is green. Ground tests can run first; airborne tests warn until briefing is ticked.
 5. On each test page you can **Edit** Why this test, What you do, and Expected procedure. SI-10, PHY-01 and SI-11 have no Expected procedure or Expected result blocks. Those edits stay on this iPad.
 6. **Upload photo** on a test page to keep camera or library pictures with that result.
 7. Mark each of the five drones and fifteen battery positions as you go.

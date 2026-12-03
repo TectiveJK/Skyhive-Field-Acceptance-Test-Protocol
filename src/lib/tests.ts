@@ -16,12 +16,8 @@ export const CATEGORIES: CategoryDef[] = [
   {
     id: "pwr",
     title: "Power and startup",
-    summary: "Cold start, then hive, SkyCommand and five-drone links, before Open hive UI.",
-  },
-  {
-    id: "hui",
-    title: "Open hive UI",
-    summary: "Open the hive at its IP, then power on, arm and calibrate until every part is green.",
+    summary:
+      "Cold start, hive / SkyCommand / five-drone links, then Open hive UI and calibrate.",
   },
   {
     id: "mot",
@@ -216,8 +212,8 @@ export const TESTS: TestDef[] = [
   },
   {
     id: "PHY-UI",
-    categoryId: "hui",
-    category: "Open hive UI",
+    categoryId: "pwr",
+    category: "Power and startup",
     title: "Open hive UI",
     why: "The hive has to be powered, armed and calibrated from its own UI before anyone commands the lift, carousel or battery hatch.",
     description:
