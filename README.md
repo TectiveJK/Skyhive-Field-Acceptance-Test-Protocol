@@ -68,7 +68,9 @@ Not in this subset (leave them on the engineering plan): HITL/SITL fault injecti
 2. Start a new SkyHive and enter serial, site, crew and software.
 3. Complete the briefing before the first flight.
 4. Walk tests in order. Ground tests can run first; airborne tests warn until briefing is ticked.
-5. Mark each of the five drones and fifteen battery positions as you go.
-6. Sign off, export JSON, and print the report.
+5. On each test page you can **Edit** Why this test, What you do, and Expected procedure. Those edits stay on this iPad.
+6. **Upload photo** on a test page to keep camera or library pictures with that result.
+7. Mark each of the five drones and fifteen battery positions as you go.
+8. Sign off, export JSON, and print the report.
 
 N/A still needs an engineering reason in the notes. Do not fly a blocked or failed aircraft to “see if it recovers.”

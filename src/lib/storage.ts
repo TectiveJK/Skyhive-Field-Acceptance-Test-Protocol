@@ -9,14 +9,33 @@ export function loadSessions(): Session[] {
     if (!raw) return []
     const parsed = JSON.parse(raw) as Session[]
     if (!Array.isArray(parsed)) return []
-    return parsed
+    return parsed.map((session) => ({
+      ...session,
+      tests: Object.fromEntries(
+        Object.entries(session.tests ?? {}).map(([id, result]) => [
+          id,
+          { ...result, photos: result.photos ?? [] },
+        ])
+      ),
+    }))
   } catch {
     return []
   }
 }
 
-export function saveSessions(sessions: Session[]) {
-  window.localStorage.setItem(KEY, JSON.stringify(sessions))
+export function saveSessions(
+  sessions: Session[]
+): { ok: true } | { ok: false; reason: string } {
+  try {
+    window.localStorage.setItem(KEY, JSON.stringify(sessions))
+    return { ok: true }
+  } catch {
+    return {
+      ok: false,
+      reason:
+        "This iPad is out of storage for photos. Remove a photo or export the record, then try again.",
+    }
+  }
 }
 
 export function upsertSession(sessions: Session[], session: Session): Session[] {

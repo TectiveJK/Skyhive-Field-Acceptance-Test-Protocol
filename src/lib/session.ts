@@ -10,7 +10,7 @@ import type {
 } from "./types"
 
 function emptyResult(): TestResult {
-  return { status: null, notes: "", evidence: "", completedAt: null }
+  return { status: null, notes: "", evidence: "", photos: [], completedAt: null }
 }
 
 function emptyBriefing(): Briefing {

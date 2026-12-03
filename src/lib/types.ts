@@ -25,10 +25,24 @@ export interface CategoryDef {
   summary: string
 }
 
+export interface TestPhoto {
+  id: string
+  dataUrl: string
+  capturedAt: string
+}
+
+export interface TestCopyOverride {
+  why?: string
+  description?: string
+  operatorDoes?: string[]
+  procedure?: string[]
+}
+
 export interface TestResult {
   status: ResultStatus | null
   notes: string
   evidence: string
+  photos: TestPhoto[]
   completedAt: string | null
 }
 

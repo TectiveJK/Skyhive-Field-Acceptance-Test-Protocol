@@ -2,6 +2,8 @@
 
 /* eslint-disable react-hooks/set-state-in-effect -- sessions hydrate from localStorage after mount */
 import { useEffect, useState, type ReactNode } from "react"
+import { EditableProtocolSection } from "@/components/editable-protocol-section"
+import { TestPhotos } from "@/components/test-photos"
 import {
   ArrowLeft,
   ClipboardCheck,
@@ -30,9 +32,16 @@ import {
   sellReady,
   touch,
 } from "@/lib/session"
+import {
+  linesToList,
+  loadProtocolEdits,
+  resolveTest,
+  saveProtocolEdits,
+  type ProtocolEdits,
+} from "@/lib/protocol-edits"
 import { exportSession, loadSessions, saveSessions, upsertSession } from "@/lib/storage"
 import { BRIEFING_ITEMS, CATEGORIES, DRONE_TESTS, PROTOCOL, TESTS } from "@/lib/tests"
-import type { Operator, ResultStatus, Session, View } from "@/lib/types"
+import type { Operator, ResultStatus, Session, TestPhoto, View } from "@/lib/types"
 
 export function FieldApp({ operator }: { operator: Operator }) {
   const [ready, setReady] = useState(false)
@@ -47,12 +56,17 @@ export function FieldApp({ operator }: { operator: Operator }) {
 
   const session = sessions.find((item) => item.id === activeId) ?? null
 
-  function persist(nextSession: Session) {
+  function persist(nextSession: Session): boolean {
     const updated = touch(nextSession)
     const next = upsertSession(sessions, updated)
+    const saved = saveSessions(next)
+    if (!saved.ok) {
+      window.alert(saved.reason)
+      return false
+    }
     setSessions(next)
-    saveSessions(next)
     setActiveId(updated.id)
+    return true
   }
 
   function startNew() {
@@ -68,8 +82,12 @@ export function FieldApp({ operator }: { operator: Operator }) {
 
   function removeSession(id: string) {
     const next = sessions.filter((item) => item.id !== id)
+    const saved = saveSessions(next)
+    if (!saved.ok) {
+      window.alert(saved.reason)
+      return
+    }
     setSessions(next)
-    saveSessions(next)
     if (activeId === id) {
       setActiveId(null)
       setView({ name: "home" })
@@ -644,17 +662,41 @@ function TestScreen({
 }: {
   session: Session
   testId: string
-  onChange: (session: Session) => void
+  onChange: (session: Session) => boolean
   onBack: () => void
   onNext: (testId: string) => void
 }) {
-  const test = TESTS.find((item) => item.id === testId)
+  const base = TESTS.find((item) => item.id === testId)
   const index = TESTS.findIndex((item) => item.id === testId)
   const next = TESTS[index + 1]
   const result = session.tests[testId]
   const briefed = briefingComplete(session)
+  const [edits, setEdits] = useState<ProtocolEdits>({})
+  const [section, setSection] = useState<null | "why" | "does" | "procedure">(null)
+  const [whyDraft, setWhyDraft] = useState("")
+  const [descriptionDraft, setDescriptionDraft] = useState("")
+  const [doesDraft, setDoesDraft] = useState("")
+  const [procedureDraft, setProcedureDraft] = useState("")
 
-  if (!test || !result) {
+  useEffect(() => {
+    setEdits(loadProtocolEdits())
+    setSection(null)
+  }, [testId])
+
+  const test = base ? resolveTest(base, edits) : undefined
+
+  function patchCopy(patch: ProtocolEdits[string]) {
+    if (!base) return
+    const nextEdits = {
+      ...edits,
+      [base.id]: { ...edits[base.id], ...patch },
+    }
+    setEdits(nextEdits)
+    saveProtocolEdits(nextEdits)
+    setSection(null)
+  }
+
+  if (!base || !test || !result) {
     return (
       <main className="p-6">
         <p>Unknown test.</p>
@@ -745,37 +787,121 @@ function TestScreen({
         </div>
       )}
 
-      <section className="rounded-3xl bg-white p-5 shadow-sm ring-1 ring-navy/10">
-        <p className="text-xs font-semibold tracking-[0.18em] text-navy/50 uppercase">
-          Why this test
-        </p>
+      <EditableProtocolSection
+        title="Why this test"
+        titleClassName="text-xs font-semibold tracking-[0.18em] text-navy/50 uppercase"
+        editing={section === "why"}
+        onEdit={() => {
+          setWhyDraft(test.why)
+          setDescriptionDraft(test.description)
+          setSection("why")
+        }}
+        onCancel={() => setSection(null)}
+        onSave={() =>
+          patchCopy({
+            why: whyDraft.trim() || test.why,
+            description: descriptionDraft.trim() || test.description,
+          })
+        }
+        onRestore={() => {
+          setWhyDraft(base.why)
+          setDescriptionDraft(base.description)
+          patchCopy({ why: base.why, description: base.description })
+        }}
+        editor={
+          <>
+            <Textarea
+              className="min-h-24"
+              value={whyDraft}
+              onChange={(event) => setWhyDraft(event.target.value)}
+              placeholder="Why this test"
+            />
+            <Textarea
+              className="min-h-24"
+              value={descriptionDraft}
+              onChange={(event) => setDescriptionDraft(event.target.value)}
+              placeholder="What to confirm"
+            />
+          </>
+        }
+      >
         <p className="mt-2 text-base leading-relaxed text-navy">{test.why}</p>
         <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
           {test.description}
         </p>
-      </section>
+      </EditableProtocolSection>
 
-      <section className="rounded-3xl bg-white p-5 shadow-sm ring-1 ring-navy/10">
-        <h2 className="font-heading text-lg font-semibold text-navy">
-          What you do
-        </h2>
+      <EditableProtocolSection
+        title="What you do"
+        titleClassName="font-heading text-lg font-semibold text-navy"
+        editing={section === "does"}
+        onEdit={() => {
+          setDoesDraft(test.operatorDoes.join("\n"))
+          setSection("does")
+        }}
+        onCancel={() => setSection(null)}
+        onSave={() =>
+          patchCopy({
+            operatorDoes: linesToList(doesDraft).length
+              ? linesToList(doesDraft)
+              : test.operatorDoes,
+          })
+        }
+        onRestore={() => {
+          setDoesDraft(base.operatorDoes.join("\n"))
+          patchCopy({ operatorDoes: base.operatorDoes })
+        }}
+        editor={
+          <Textarea
+            className="min-h-40"
+            value={doesDraft}
+            onChange={(event) => setDoesDraft(event.target.value)}
+            placeholder="One step per line"
+          />
+        }
+      >
         <ol className="mt-3 list-decimal space-y-2 pl-5 text-sm leading-relaxed text-navy/90">
           {test.operatorDoes.map((step) => (
             <li key={step}>{step}</li>
           ))}
         </ol>
-      </section>
+      </EditableProtocolSection>
 
-      <section className="rounded-3xl bg-white p-5 shadow-sm ring-1 ring-navy/10">
-        <h2 className="font-heading text-lg font-semibold text-navy">
-          Expected procedure
-        </h2>
+      <EditableProtocolSection
+        title="Expected procedure"
+        titleClassName="font-heading text-lg font-semibold text-navy"
+        editing={section === "procedure"}
+        onEdit={() => {
+          setProcedureDraft(test.procedure.join("\n"))
+          setSection("procedure")
+        }}
+        onCancel={() => setSection(null)}
+        onSave={() =>
+          patchCopy({
+            procedure: linesToList(procedureDraft).length
+              ? linesToList(procedureDraft)
+              : test.procedure,
+          })
+        }
+        onRestore={() => {
+          setProcedureDraft(base.procedure.join("\n"))
+          patchCopy({ procedure: base.procedure })
+        }}
+        editor={
+          <Textarea
+            className="min-h-40"
+            value={procedureDraft}
+            onChange={(event) => setProcedureDraft(event.target.value)}
+            placeholder="One step per line"
+          />
+        }
+      >
         <ol className="mt-3 list-decimal space-y-2 pl-5 text-sm leading-relaxed text-navy/90">
           {test.procedure.map((step) => (
             <li key={step}>{step}</li>
           ))}
         </ol>
-      </section>
+      </EditableProtocolSection>
 
       <section className="rounded-3xl border border-pass/30 bg-pass-soft p-5">
         <h2 className="font-heading text-lg font-semibold text-pass">
@@ -821,6 +947,19 @@ function TestScreen({
           <PositionGrid items={session.carouselPositions} onChange={setCarousel} />
         </section>
       )}
+
+      <TestPhotos
+        photos={result.photos ?? []}
+        onChange={(photos: TestPhoto[]) =>
+          onChange({
+            ...session,
+            tests: {
+              ...session.tests,
+              [testId]: { ...result, photos },
+            },
+          })
+        }
+      />
 
       <section className="rounded-3xl bg-white p-5 shadow-sm ring-1 ring-navy/10">
         <h2 className="mb-3 font-heading font-semibold text-navy">Result</h2>
@@ -1282,7 +1421,15 @@ function ReportScreen({
                   <td className="py-2">{test.title}</td>
                   <td className="py-2 uppercase">{result?.status ?? "open"}</td>
                   <td className="py-2 text-muted-foreground">
-                    {[result?.evidence, result?.notes].filter(Boolean).join(" — ")}
+                    {[
+                      result?.evidence,
+                      result?.notes,
+                      result?.photos?.length
+                        ? `${result.photos.length} photo${result.photos.length === 1 ? "" : "s"}`
+                        : "",
+                    ]
+                      .filter(Boolean)
+                      .join(" — ")}
                   </td>
                 </tr>
               )
