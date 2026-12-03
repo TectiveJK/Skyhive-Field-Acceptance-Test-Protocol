@@ -37,7 +37,8 @@ export const CATEGORIES: CategoryDef[] = [
   {
     id: "msn",
     title: "Basic missions",
-    summary: "Corridor, viewpoint, mid-mission return, and cancel during take-off.",
+    summary:
+      "Corridor, viewpoint, mid-mission return, cancel during take-off, and communication-loss failsafe.",
   },
   {
     id: "lnd",
@@ -545,6 +546,32 @@ export const TESTS: TestDef[] = [
     ],
     expectedResult:
       "Cancelling during take-off stops the mission. The drone goes to the configured safe state (the mode SkyCommand shows for a cancelled take-off), and the on-screen status matches what the drone is actually doing. It does not continue the mission or freeze on take-off.",
+    phase: "airborne",
+    coverage: "hive",
+    duration: "10 min",
+  },
+  {
+    id: "MSN-04",
+    categoryId: "msn",
+    category: "Basic missions",
+    title: "Communication loss during autonomous mission",
+    why: "A lost command link during a job has to trigger the failsafe, not keep flying the plan as if the operator were still in.",
+    description:
+      "Simulate a communication failure during an active mission. Verify that the configured communication-loss failsafe is activated and that the drone enters the expected safe state.",
+    operatorDoes: [
+      "In SkyCommand, start a corridor mission and wait until the drone is flying the plan on its own.",
+      "Simulate a communication failure (drop the GCS / command link in the simulator).",
+      "Watch that the communication-loss failsafe starts and that the drone goes to the expected safe state.",
+      "Come back here and record one PASS or FAIL.",
+    ],
+    procedure: [
+      "Start a corridor mission in SkyCommand. Wait until the drone is flying the plan on its own.",
+      "Drop the GCS / command link in the simulator.",
+      "The communication-loss failsafe starts. The drone goes to the expected safe state.",
+      "Record PASS or FAIL on this page.",
+    ],
+    expectedResult:
+      "After communication is lost during an autonomous mission, the communication-loss failsafe runs and the drone enters the configured safe state. It does not continue the mission as if the link were still up, and SkyCommand shows the loss and the failsafe.",
     phase: "airborne",
     coverage: "hive",
     duration: "10 min",
