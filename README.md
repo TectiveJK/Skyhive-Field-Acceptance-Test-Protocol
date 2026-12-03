@@ -46,18 +46,17 @@ Redirect URIs to register with Google (Web client). The live app must use the gr
 
 ## What is in the app
 
-This is the field subset of Tective’s Production & Field Acceptance Test Protocol (draft v1.0). The full protocol has 63 scenarios. This app keeps the 31 tests an operator can run on site that decide whether the unit ships.
+This is the field subset of Tective’s Production & Field Acceptance Test Protocol (draft v1.0). The full protocol has 63 scenarios. This app keeps the 20 tests an operator can run on site that decide whether the unit ships.
 
 | Category | What you prove |
 | --- | --- |
-| Mechanical | Structure, one lift with five drone slots, fifteen carousel indexes, doors, interlocks |
-| Power | Cold start, inventory of 5 drones / 15 packs, clean restart |
-| Each drone | Identity, health, deploy, short flight, camera, store |
-| Batteries | Inventory, auto-swap, handling from every slot, charging, low-pack no-go |
-| Missions | One corridor, one viewpoint, return-to-hive, mission report |
-| Landing | Precision land each drone; alignment for storage and swap |
+| Mechanical | Structure, one lift with five drone slots, fifteen carousel indexes, doors |
+| Power | Cold start, then hive / SkyCommand / five-drone connectivity |
+| Each drone | Deploy, short flight, camera, store |
+| Batteries | Auto-swap and low-pack no-go |
+| Missions | One corridor, one viewpoint, return-to-hive |
+| Landing | Alignment for storage and swap |
 | Fleet | Sequential deploy of all five |
-| SkyCommand | Links and live video |
 | Ground safety | Emergency stop and recovery |
 | Close-out | Full fleet cycle and final inspection |
 

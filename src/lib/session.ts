@@ -175,7 +175,6 @@ export function sellReady(session: Session) {
   const assets =
     drones.allSerials &&
     drones.perTest.every((row) => row.allPass) &&
-    batteries.allIdentified &&
     batteries.allLifts &&
     batteries.allCarousel
   const allPass = stats.passed + stats.na === stats.total && stats.total > 0

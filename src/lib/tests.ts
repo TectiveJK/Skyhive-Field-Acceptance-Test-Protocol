@@ -16,37 +16,32 @@ export const CATEGORIES: CategoryDef[] = [
   {
     id: "pwr",
     title: "Power and startup",
-    summary: "Cold start, inventory of five drones and fifteen batteries, clean restart.",
+    summary: "Cold start, then hive, SkyCommand and five-drone links.",
   },
   {
     id: "drn",
     title: "Each of the five drones",
-    summary: "Identify, health-check, deploy, fly, film, and store every aircraft.",
+    summary: "Deploy, fly, film, and store every aircraft.",
   },
   {
     id: "bat",
     title: "Battery carousel",
-    summary: "Fifteen positions, charging, swap, and no-go on a weak pack.",
+    summary: "Automatic swap and no-go on a weak pack.",
   },
   {
     id: "msn",
     title: "Basic missions",
-    summary: "One corridor, one viewpoint, a mid-mission return, and a complete report.",
+    summary: "One corridor, one viewpoint, and a mid-mission return.",
   },
   {
     id: "lnd",
     title: "Precision landing",
-    summary: "Every drone lands on the pad accurately enough to store and swap a battery.",
+    summary: "Landed pose is accurate enough to store and swap a battery.",
   },
   {
     id: "flt",
     title: "Fleet coordination",
     summary: "All five drones deploy in order without colliding mechanically.",
-  },
-  {
-    id: "com",
-    title: "SkyCommand",
-    summary: "Hive, operator station and all five drones stay linked, with live video.",
   },
   {
     id: "saf",
@@ -161,30 +156,6 @@ export const TESTS: TestDef[] = [
     duration: "10 min",
   },
   {
-    id: "PHY-05",
-    categoryId: "phy",
-    category: "Mechanical inspection",
-    title: "Mechanical safety interlocks",
-    why: "Lift, carousel, doors and deployment must never run into each other.",
-    description:
-      "In a safe ground configuration, prove that conflicting lift, carousel, door and deployment motions are blocked.",
-    operatorDoes: [
-      "Keep all drones disarmed and stored, or physically clear of the mechanism.",
-      "From the service/interlock screen, request combinations that must be forbidden (for example carousel while a lift is extended, or deploy while a door is closed).",
-      "Record which commands were rejected. Do not override interlocks.",
-    ],
-    procedure: [
-      "Put the hive in a known safe pose.",
-      "Issue one conflicting command at a time.",
-      "Confirm the mechanism does not move and the operator station shows a clear rejection.",
-    ],
-    expectedResult:
-      "Conflicting motions are prevented. No unexpected movement. Interlock warnings are visible to the operator.",
-    phase: "ground",
-    coverage: "hive",
-    duration: "15 min",
-  },
-  {
     id: "PWR-01",
     categoryId: "pwr",
     category: "Power and startup",
@@ -209,98 +180,25 @@ export const TESTS: TestDef[] = [
     duration: "15 min",
   },
   {
-    id: "PWR-02",
+    id: "COM-01",
     categoryId: "pwr",
     category: "Power and startup",
-    title: "System readiness — 5 drones, 15 batteries",
-    why: "If the hive cannot see every drone and every pack, it is not a complete product.",
+    title: "Connectivity",
+    why: "If the hive, SkyCommand and a drone disagree, you cannot operate.",
     description:
-      "Confirm SkyCommand detects five drones and fifteen batteries. Investigate any warning you cannot explain.",
+      "Confirm communications between the hive, SkyCommand and all five drones.",
     operatorDoes: [
-      "Open the fleet and battery inventory pages.",
-      "Count five drone identities and fifteen battery identities.",
-      "For any missing asset or persistent warning, find the cause before you fly.",
+      "On SkyCommand, confirm hive link and five drone links.",
+      "If a link drops, note when and whether it recovers.",
     ],
     procedure: [
-      "Compare on-screen serials with the plates on the five drones and the fifteen packs.",
-      "Clear only those warnings you have actually resolved.",
-      "Leave unexplained warnings as Fail or Blocked — do not paper over them.",
+      "Hive connected. Five drones connected. No stale heartbeats during the check.",
     ],
     expectedResult:
-      "Five drones and fifteen batteries are detected with matching identities. No unexplained warnings or errors.",
+      "Hive, SkyCommand and all five drones remain in communication for the check.",
     phase: "ground",
     coverage: "hive",
     duration: "10 min",
-  },
-  {
-    id: "PWR-03",
-    categoryId: "pwr",
-    category: "Power and startup",
-    title: "Controlled shutdown and restart",
-    why: "Overnight shutdown and morning restart is normal customer use.",
-    description:
-      "With drones safely stored, shut the hive down and start it again. Confirm it returns to operational readiness.",
-    operatorDoes: [
-      "Confirm all five drones are stored and disarmed.",
-      "Use the normal shutdown command, then isolate power if that is the customer procedure.",
-      "Restart with PWR-01’s start sequence and confirm inventory again.",
-    ],
-    procedure: [
-      "Shutdown completes with no unexpected motion.",
-      "Restart reaches ready.",
-      "Five drones and fifteen batteries are still present.",
-    ],
-    expectedResult:
-      "Clean shutdown, clean restart, hive ready for operations with full inventory.",
-    phase: "ground",
-    coverage: "hive",
-    duration: "15 min",
-  },
-  {
-    id: "DRN-01",
-    categoryId: "drn",
-    category: "Each of the five drones",
-    title: "Identification and connectivity",
-    why: "Wrong serial, firmware or a mute radio makes that aircraft unsellable.",
-    description:
-      "For each of the five drones, confirm serial number, identity, firmware and communication status.",
-    operatorDoes: [
-      "Enter each drone serial on the Drones board in this app.",
-      "Compare the plate, SkyCommand ID and firmware version with the approved configuration.",
-      "Confirm each drone is online to the hive.",
-    ],
-    procedure: [
-      "Select D1. Read serial, ID, firmware, link state.",
-      "Repeat for D2–D5. Mark each drone in this test as you go.",
-    ],
-    expectedResult:
-      "All five drones match the configuration reference, are uniquely identified, and show a healthy link.",
-    phase: "ground",
-    coverage: "drones",
-    duration: "15 min",
-  },
-  {
-    id: "DRN-02",
-    categoryId: "drn",
-    category: "Each of the five drones",
-    title: "Pre-flight health",
-    why: "A drone that cannot see GNSS, a battery or the camera must not leave the hive.",
-    description:
-      "For each drone, confirm flight controller, GNSS, navigation sensors, battery telemetry, camera, gimbal and communications.",
-    operatorDoes: [
-      "Open the health page for D1, then D2–D5.",
-      "Do not skip a red or stale sensor. Fix or fail it.",
-      "Mark each drone in this test.",
-    ],
-    procedure: [
-      "Check FC, GNSS fix, IMUs, magnetometer, battery telemetry, camera/gimbal and radio.",
-      "Confirm values are live, not frozen.",
-    ],
-    expectedResult:
-      "Every drone reports healthy flight-critical sensors, battery data, camera/gimbal and communications.",
-    phase: "ground",
-    coverage: "drones",
-    duration: "20 min",
   },
   {
     id: "DRN-03",
@@ -400,29 +298,6 @@ export const TESTS: TestDef[] = [
     duration: "5–8 min per drone",
   },
   {
-    id: "BAT-01",
-    categoryId: "bat",
-    category: "Battery carousel",
-    title: "Battery inventory",
-    why: "Fifteen packs must be known, charged enough to test, and reporting temperature.",
-    description:
-      "Confirm identity, voltage, state of charge and available temperature for all fifteen batteries.",
-    operatorDoes: [
-      "Open the battery inventory. Walk the carousel list 1–15.",
-      "Enter each battery ID on the Batteries board. Note health / SoC.",
-      "Investigate any pack that is missing, mismatched or reporting nonsense.",
-    ],
-    procedure: [
-      "Every slot that should hold a pack shows a unique ID.",
-      "Voltage, SoC and temperature (if fitted) are present and plausible.",
-    ],
-    expectedResult:
-      "All 15 batteries are identified with live voltage, SoC and temperature data. No silent or duplicate IDs.",
-    phase: "ground",
-    coverage: "batteries",
-    duration: "15 min",
-  },
-  {
     id: "BAT-02",
     categoryId: "bat",
     category: "Battery carousel",
@@ -445,53 +320,6 @@ export const TESTS: TestDef[] = [
     phase: "airborne",
     coverage: "hive",
     duration: "10 min",
-  },
-  {
-    id: "BAT-03",
-    categoryId: "bat",
-    category: "Battery carousel",
-    title: "Handling from every carousel position",
-    why: "A hive that only swaps from slot 1 is not a fifteen-battery product.",
-    description:
-      "Confirm the mechanism can access and handle a battery from every carousel position.",
-    operatorDoes: [
-      "For each position 1–15, command access / present / handle as the service procedure allows.",
-      "You do not need a full flight from every slot. You do need the mechanism to take and return a pack at that index.",
-      "Mark handling on the Batteries board for each position.",
-    ],
-    procedure: [
-      "Index to the position. Present the pack. Confirm grip/lock.",
-      "Return the pack to the same slot. Confirm ID still matches.",
-    ],
-    expectedResult:
-      "All 15 positions can present, handle and reseat a battery without jam or ID loss.",
-    phase: "ground",
-    coverage: "batteries",
-    duration: "40–50 min",
-  },
-  {
-    id: "BAT-04",
-    categoryId: "bat",
-    category: "Battery carousel",
-    title: "Battery charging",
-    why: "Packs have to charge in the hive the way the customer will use them.",
-    description:
-      "Confirm charging follows the configured logic and that status on SkyCommand is true.",
-    operatorDoes: [
-      "Place at least one pack that is not full into a charging slot.",
-      "Watch charge state, current/voltage if shown, and that a full pack stops or tapers as configured.",
-      "Compare a handheld reading if you have an approved meter.",
-    ],
-    procedure: [
-      "A charging pack is reported as charging.",
-      "A full pack is not left in an unexplained fast-charge state.",
-      "Faulted packs are flagged, not silently charged.",
-    ],
-    expectedResult:
-      "Charging matches the configured logic. Status on SkyCommand is correct.",
-    phase: "ground",
-    coverage: "batteries",
-    duration: "20 min plus observe",
   },
   {
     id: "BAT-05",
@@ -585,51 +413,6 @@ export const TESTS: TestDef[] = [
     duration: "10–15 min",
   },
   {
-    id: "MSN-08",
-    categoryId: "msn",
-    category: "Basic missions",
-    title: "Mission completion reporting",
-    why: "The customer’s record of who flew, for how long, and whether it finished must be true.",
-    description:
-      "After a completed job, confirm the record shows drone ID, flight duration, task completion and final status.",
-    operatorDoes: [
-      "Open the mission report from MSN-01 or MSN-02.",
-      "Check drone ID, times, tasks and final status against what you watched.",
-    ],
-    procedure: [
-      "Report exists without the operator exporting hidden logs.",
-      "Fields match the flight you just flew.",
-    ],
-    expectedResult:
-      "Mission report is complete and matches the actual flight: drone ID, duration, tasks, final status.",
-    phase: "airborne",
-    coverage: "hive",
-    duration: "5 min",
-  },
-  {
-    id: "LND-01",
-    categoryId: "lnd",
-    category: "Precision landing",
-    title: "Precision landing — each drone",
-    why: "Storage and battery swap only work if the aircraft hits the pad accurately.",
-    description:
-      "Confirm automated precision landing for each of the five drones.",
-    operatorDoes: [
-      "From a short hover or the end of a job, command automated land on the hive.",
-      "Watch lateral error and heading. Note any manual takeover.",
-      "Mark each drone.",
-    ],
-    procedure: [
-      "Precision lander engages. Aircraft settles on the target.",
-      "Disarm only after it is down and still.",
-    ],
-    expectedResult:
-      "All five drones complete automated precision landing without unplanned manual intervention.",
-    phase: "airborne",
-    coverage: "drones",
-    duration: "5 min per drone",
-  },
-  {
     id: "LND-03",
     categoryId: "lnd",
     category: "Precision landing",
@@ -674,49 +457,6 @@ export const TESTS: TestDef[] = [
     phase: "airborne",
     coverage: "drones",
     duration: "20–30 min",
-  },
-  {
-    id: "COM-01",
-    categoryId: "com",
-    category: "SkyCommand",
-    title: "Connectivity",
-    why: "If the hive, SkyCommand and a drone disagree, you cannot operate.",
-    description:
-      "Confirm communications between the hive, SkyCommand and all five drones.",
-    operatorDoes: [
-      "On SkyCommand, confirm hive link and five drone links.",
-      "If a link drops, note when and whether it recovers.",
-    ],
-    procedure: [
-      "Hive connected. Five drones connected. No stale heartbeats during the check.",
-    ],
-    expectedResult:
-      "Hive, SkyCommand and all five drones remain in communication for the check.",
-    phase: "ground",
-    coverage: "hive",
-    duration: "10 min",
-  },
-  {
-    id: "COM-03",
-    categoryId: "com",
-    category: "SkyCommand",
-    title: "Live video in flight",
-    why: "The operator needs picture from whichever drone is working.",
-    description:
-      "Confirm live video is available and stable for each drone during a normal flight.",
-    operatorDoes: [
-      "During DRN-04 or a mission, open video for the flying drone. Repeat so all five have been seen in flight.",
-      "Note freezes, long black frames or unusable delay.",
-    ],
-    procedure: [
-      "Video is present for the selected drone throughout a short flight.",
-      "Switching drones shows the correct picture.",
-    ],
-    expectedResult:
-      "Live video is available and stable for each of the five drones in normal flight.",
-    phase: "airborne",
-    coverage: "drones",
-    duration: "with flight tests",
   },
   {
     id: "SAF-07",

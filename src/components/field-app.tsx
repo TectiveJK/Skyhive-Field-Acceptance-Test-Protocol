@@ -260,7 +260,7 @@ function HomeScreen({
         <aside className="mt-8 rounded-3xl bg-navy/5 p-5 text-sm leading-relaxed text-navy/80">
           <p className="font-semibold text-navy">What this subset covers</p>
           <p className="mt-2">
-            The full Tective protocol has 63 scenarios. This app keeps the tests that prove a new hive is fit to sell: mechanics, power, all five drones, all fifteen batteries, a corridor and a viewpoint job, precision landing, SkyCommand, ground e-stop, and close-out.
+            The full Tective protocol has 63 scenarios. This app keeps the tests that prove a new hive is fit to sell: mechanics, power and links, the five drones in flight, battery swap, a corridor and a viewpoint job, landing alignment, ground e-stop, and close-out.
           </p>
           <p className="mt-2">
             It does not include HITL/SITL fault injection, GNSS-denied, or advanced in-flight command modes. Those stay on the engineering plan.
@@ -986,7 +986,7 @@ function BatteriesScreen({
         <Stat label="Carousel" value={`${coverage.carouselPass}/15`} />
       </div>
       <p className="text-sm text-muted-foreground">
-        Tap handling to cycle Open → Pass → Fail → Blocked. Handling here feeds BAT-03.
+        Tap handling to cycle Open → Pass → Fail → Blocked. This is a field note, not a scored test.
       </p>
       <ul className="space-y-2">
         {session.batteries.map((slot, index) => (
@@ -1033,23 +1033,7 @@ function BatteriesScreen({
                 const batteries = session.batteries.map((item, itemIndex) =>
                   itemIndex === index ? { ...item, handling: nextStatus } : item
                 )
-                const handlingStatus = rollupPositions(
-                  batteries.map((item) => ({ result: item.handling }))
-                )
-                onChange({
-                  ...session,
-                  batteries,
-                  tests: {
-                    ...session.tests,
-                    "BAT-03": {
-                      ...session.tests["BAT-03"],
-                      status: handlingStatus,
-                      completedAt: handlingStatus
-                        ? new Date().toISOString()
-                        : session.tests["BAT-03"].completedAt,
-                    },
-                  },
-                })
+                onChange({ ...session, batteries })
               }}
             >
               <StatusChip status={slot.handling} />
