@@ -11,13 +11,17 @@ export const CATEGORIES: CategoryDef[] = [
   {
     id: "phy",
     title: "Mechanical inspection",
-    summary:
-      "Serial, visual check, gripper arms and e-stop, then open the hive UI and calibrate.",
+    summary: "Serial, visual check, gripper arms and e-stop, before power and the hive UI.",
   },
   {
     id: "pwr",
     title: "Power and startup",
-    summary: "Cold start, then hive, SkyCommand and five-drone links.",
+    summary: "Cold start, then hive, SkyCommand and five-drone links, before Open hive UI.",
+  },
+  {
+    id: "hui",
+    title: "Open hive UI",
+    summary: "Open the hive at its IP, then power on, arm and calibrate until every part is green.",
   },
   {
     id: "mot",
@@ -166,33 +170,6 @@ export const TESTS: TestDef[] = [
     duration: "2 min",
   },
   {
-    id: "PHY-UI",
-    categoryId: "phy",
-    category: "Mechanical inspection",
-    title: "Open hive UI",
-    why: "The hive has to be powered, armed and calibrated from its own UI before anyone commands the lift, carousel or battery hatch.",
-    description:
-      "Open the hive UI at this unit’s IP. Power on, arm, then calibrate. When calibration finishes, every hive part must show green. Only then run the mechanical checks.",
-    operatorDoes: [
-      "Enter the hive IP for this unit. Open hive UI on the same network as the SkyHive.",
-      "Power on from the hive UI. Confirm computers come up.",
-      "Arm the hive. Keep the envelope clear.",
-      "Calibrate SkyHive using GCS. Calibration complete? Wait until lift, carousel, battery hatch, landing pad and computers are all green.",
-      "Then cold start and connectivity, then check lift, carousel and battery hatch motion.",
-    ],
-    procedure: [
-      "Open the hive UI at the recorded IP.",
-      "Power on → Arm → Calibrate, in that order. Do not skip a step.",
-      "All hive parts report green after calibration.",
-      "Mechanical motion tests (lift, carousel, battery hatch) start only after that green state.",
-    ],
-    expectedResult:
-      "Hive UI is reachable at the recorded IP. The hive is powered, armed and calibrated using GCS, and every part is green.",
-    phase: "ground",
-    coverage: "hiveUi",
-    duration: "10–15 min",
-  },
-  {
     id: "PWR-01",
     categoryId: "pwr",
     category: "Power and startup",
@@ -236,6 +213,33 @@ export const TESTS: TestDef[] = [
     phase: "ground",
     coverage: "hive",
     duration: "10 min",
+  },
+  {
+    id: "PHY-UI",
+    categoryId: "hui",
+    category: "Open hive UI",
+    title: "Open hive UI",
+    why: "The hive has to be powered, armed and calibrated from its own UI before anyone commands the lift, carousel or battery hatch.",
+    description:
+      "After cold start and connectivity, open the hive UI at this unit’s IP. Power on, arm, then calibrate. When calibration finishes, every hive part must show green. Only then run the lift, carousel and hatch checks.",
+    operatorDoes: [
+      "Enter the hive IP for this unit. Open hive UI on the same network as the SkyHive.",
+      "Power on from the hive UI. Confirm computers come up.",
+      "Arm the hive. Keep the envelope clear.",
+      "Calibrate SkyHive using GCS. Calibration complete? Wait until lift, carousel, battery hatch, landing pad and computers are all green.",
+      "Then check lift, carousel and battery hatch motion.",
+    ],
+    procedure: [
+      "Open the hive UI at the recorded IP.",
+      "Power on → Arm → Calibrate, in that order. Do not skip a step.",
+      "All hive parts report green after calibration.",
+      "Mechanical motion tests (lift, carousel, battery hatch) start only after that green state.",
+    ],
+    expectedResult:
+      "Hive UI is reachable at the recorded IP. The hive is powered, armed and calibrated using GCS, and every part is green.",
+    phase: "ground",
+    coverage: "hiveUi",
+    duration: "10–15 min",
   },
   {
     id: "PHY-02",
