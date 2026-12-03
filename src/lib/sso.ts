@@ -16,22 +16,15 @@ export function googleSsoConfigured(): boolean {
   return Boolean(process.env.AUTH_GOOGLE_ID && process.env.AUTH_GOOGLE_SECRET)
 }
 
-export function microsoftSsoConfigured(): boolean {
-  return Boolean(
-    process.env.AUTH_MICROSOFT_ENTRA_ID_ID &&
-      process.env.AUTH_MICROSOFT_ENTRA_ID_SECRET
+/** Local `next dev` only, and only when Google OAuth is not configured. */
+export function sampleSsoEnabled(): boolean {
+  return (
+    process.env.NODE_ENV === "development" &&
+    !isPublishedHost() &&
+    !googleSsoConfigured()
   )
 }
 
-/** Local/dev only: no OAuth secrets, and not the published host. */
-export function sampleSsoEnabled(): boolean {
-  return !isPublishedHost() && !googleSsoConfigured() && !microsoftSsoConfigured()
-}
-
 export function ssoSecret(): string | undefined {
-  if (process.env.AUTH_SECRET) return process.env.AUTH_SECRET
-  // Published/production must set AUTH_SECRET. A random per-module value
-  // would mint a different key in the route handler and the page bundle.
-  if (isPublishedHost() || process.env.NODE_ENV === "production") return undefined
-  return "local-dev-skyhive-fat-not-for-production"
+  return process.env.AUTH_SECRET
 }

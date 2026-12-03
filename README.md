@@ -6,13 +6,13 @@ Repository: [github.com/TectiveJK/Skyhive-Field-Acceptance-Test-Protocol](https:
 
 One hive, **five drones**, **fifteen batteries**. Each test tells the operator what to do, the expected procedure, and the expected result, then records Pass / Fail / Blocked / N/A.
 
-Access is limited to **Tective SSO**. Only Google or Microsoft accounts whose email ends in `@tective.nl` can sign in. Every other address is refused.
+Access is limited to **Tective Google SSO**. Only Google accounts whose email ends in `@tective.nl` can sign in. Every other address is refused.
 
 ## Open the app
 
 Field iPad: [https://skyhive-field-acceptance.apps.grok.bot](https://skyhive-field-acceptance.apps.grok.bot)
 
-Sign in with your `@tective.nl` Google or Microsoft account, then **Share → Add to Home Screen**. Records stay in that iPad’s browser.
+Sign in with your `@tective.nl` Google account, then **Share → Add to Home Screen**. Records stay in that iPad’s browser.
 
 ## Run locally
 
@@ -25,7 +25,7 @@ npm run dev
 
 Open [http://127.0.0.1:4317](http://127.0.0.1:4317).
 
-With no SSO secrets on this machine, the login screen offers a **sample `@tective.nl` operator** so you can walk the checklist. The published app never uses that sample path.
+Local development needs `AUTH_SECRET` in the environment (a long random string; do not commit it). With no Google OAuth secrets on this machine, `next dev` offers a **sample `@tective.nl` operator**. Production builds never include that path.
 
 ## Tective SSO
 
@@ -36,19 +36,13 @@ The live app needs these secrets in Cursor (Publish settings → Secrets). Do no
 | `AUTH_SECRET` | Session signing. Use a long random string. |
 | `AUTH_GOOGLE_ID` | Google Cloud OAuth client ID |
 | `AUTH_GOOGLE_SECRET` | Google Cloud OAuth client secret |
-| `AUTH_MICROSOFT_ENTRA_ID_ID` | Microsoft Entra app (client) ID |
-| `AUTH_MICROSOFT_ENTRA_ID_SECRET` | Microsoft Entra client secret |
 
-You can enable Google, Microsoft, or both. After sign-in the app still checks that the email is `@tective.nl`.
+After sign-in the app still checks that the email is `@tective.nl`.
 
-Redirect URIs to register with the identity provider:
+Redirect URIs to register with Google:
 
 - `https://skyhive-field-acceptance.apps.grok.bot/api/auth/callback/google`
-- `https://skyhive-field-acceptance.apps.grok.bot/api/auth/callback/microsoft-entra-id`
 - `http://127.0.0.1:4317/api/auth/callback/google` (local)
-- `http://127.0.0.1:4317/api/auth/callback/microsoft-entra-id` (local)
-
-Optional: `AUTH_MICROSOFT_ENTRA_ID_ISSUER` if Tective uses a specific Entra tenant (`https://login.microsoftonline.com/<tenant-id>/v2.0`). The default accepts work accounts and then applies the `@tective.nl` check.
 
 ## What is in the app
 

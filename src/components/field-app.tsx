@@ -176,7 +176,7 @@ function HomeScreen({
         {operator.sample ? (
           <p className="mt-3 rounded-xl bg-white/10 px-3 py-2 text-xs text-white/80">
             Sample Tective sign-in for this local copy. Published field use needs a real
-            @tective.nl Google or Microsoft account.
+            @tective.nl Google account.
           </p>
         ) : null}
         <h1 className="mt-3 max-w-xl font-heading text-3xl leading-tight font-semibold tracking-tight sm:text-4xl">

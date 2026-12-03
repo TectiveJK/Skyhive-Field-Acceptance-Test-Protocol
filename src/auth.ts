@@ -1,14 +1,12 @@
 import NextAuth from "next-auth"
 import Credentials from "next-auth/providers/credentials"
 import Google from "next-auth/providers/google"
-import MicrosoftEntraID from "next-auth/providers/microsoft-entra-id"
 import type { Provider } from "next-auth/providers"
 import { authConfig } from "@/auth.config"
 import {
   ALLOWED_EMAIL_DOMAIN,
   googleSsoConfigured,
   isTectiveEmail,
-  microsoftSsoConfigured,
   sampleSsoEnabled,
   ssoSecret,
 } from "@/lib/sso"
@@ -25,23 +23,6 @@ function providers(): Provider[] {
           params: {
             hd: ALLOWED_EMAIL_DOMAIN,
             prompt: "select_account",
-          },
-        },
-      })
-    )
-  }
-
-  if (microsoftSsoConfigured()) {
-    list.push(
-      MicrosoftEntraID({
-        clientId: process.env.AUTH_MICROSOFT_ENTRA_ID_ID,
-        clientSecret: process.env.AUTH_MICROSOFT_ENTRA_ID_SECRET,
-        issuer:
-          process.env.AUTH_MICROSOFT_ENTRA_ID_ISSUER ??
-          "https://login.microsoftonline.com/organizations/v2.0",
-        authorization: {
-          params: {
-            domain_hint: ALLOWED_EMAIL_DOMAIN,
           },
         },
       })
