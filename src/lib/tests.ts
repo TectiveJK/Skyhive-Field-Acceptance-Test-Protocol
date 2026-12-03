@@ -17,7 +17,7 @@ export const CATEGORIES: CategoryDef[] = [
     id: "pwr",
     title: "Power and startup",
     summary:
-      "Cold start, hive / SkyCommand / five-drone links, then Open hive UI and calibrate.",
+      "Cold start, GCS laptop on the hive LAN, SkyCommand vehicle IDs, then Open hive UI and calibrate.",
   },
   {
     id: "mot",
@@ -189,6 +189,56 @@ export const TESTS: TestDef[] = [
     phase: "ground",
     coverage: "hive",
     duration: "15 min",
+  },
+  {
+    id: "COM-02",
+    categoryId: "pwr",
+    category: "Power and startup",
+    title: "GCS laptop on the hive LAN",
+    why: "SkyCommand only talks to the hive if the GCS laptop is on the hive Ethernet with the correct address.",
+    description:
+      "Connect the operating laptop to the SkyHive by Ethernet (or StarLink if that is the approved path). Set a manual IPv4 profile so the laptop can reach Boardcom and SkyCommand.",
+    operatorDoes: [
+      "Plug Ethernet into the operating computer and into the SkyHive port marked Tracking Antenna (L). If a tracking antenna is fitted, use the extra Ethernet port on the tracking antenna.",
+      "On the laptop, use a named network profile (for example “Hive connection SF main 1.1”).",
+      "Set IPv4 to Manual. Address 10.0.1.1. Netmask 255.255.0.0. Leave gateway empty. Disable IPv6.",
+      "Apply the profile. Confirm the cable link is up.",
+    ],
+    procedure: [
+      "Ethernet is in Tracking Antenna (L), or the tracking-antenna extra port if that is fitted.",
+      "Laptop IPv4 is 10.0.1.1 / 255.255.0.0. IPv6 is off.",
+      "The laptop is on the hive LAN and can reach the hive (Boardcom, for example 10.0.2.31 on HIVE-004).",
+    ],
+    expectedResult:
+      "The GCS laptop is on the hive network with address 10.0.1.1 and netmask 255.255.0.0. IPv6 is disabled. The Ethernet link is up.",
+    phase: "ground",
+    coverage: "hive",
+    duration: "5 min",
+  },
+  {
+    id: "COM-03",
+    categoryId: "pwr",
+    category: "Power and startup",
+    title: "SkyCommand and vehicle IDs",
+    why: "If SkyCommand does not show the hive and the expected vehicle IDs, you cannot run missions from this laptop.",
+    description:
+      "Open SkyCommand on the GCS laptop and confirm the hive is on the map. Then check that every required vehicle ID is present.",
+    operatorDoes: [
+      "In Chrome or Brave, open http://localhost/skyfence.",
+      "Confirm the SkyCommand user interface appears and the hive icon is on the map at the correct geographic location.",
+      "Open http://localhost:8088. Confirm all required vehicle IDs are present: GCS (laptop) vehicle ID 254; all five drones as drone#; antenna vehicle ID 251.",
+      "Genset does not show on this page — do not fail the test for a missing genset.",
+    ],
+    procedure: [
+      "SkyCommand opens at http://localhost/skyfence.",
+      "Hive icon is on the map at the correct location.",
+      "http://localhost:8088 shows GCS 254, five drones, and antenna 251. Genset is not listed there.",
+    ],
+    expectedResult:
+      "SkyCommand is up. The hive is on the map. Vehicle IDs 254 (GCS), the five drones, and 251 (antenna) are present at http://localhost:8088.",
+    phase: "ground",
+    coverage: "hive",
+    duration: "5 min",
   },
   {
     id: "COM-01",
