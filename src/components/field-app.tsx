@@ -18,6 +18,7 @@ import {
 } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { SignOutButton } from "@/components/sign-out-button"
+import { TectiveLogo } from "@/components/tective-logo"
 import { Input } from "@/components/ui/input"
 import { Textarea } from "@/components/ui/textarea"
 import { Checkbox } from "@/components/ui/checkbox"
@@ -179,9 +180,12 @@ function HomeScreen({
       <header className="bg-navy px-5 pb-10 pt-[max(1.5rem,env(safe-area-inset-top))] text-white">
         <div className="mx-auto max-w-3xl">
         <div className="flex items-start justify-between gap-3">
-          <p className="text-xs font-semibold tracking-[0.22em] text-white/60 uppercase">
-            Tective · Quality
-          </p>
+          <div className="flex items-center gap-3">
+            <TectiveLogo size={52} />
+            <p className="text-xs font-semibold tracking-[0.22em] text-white/60 uppercase">
+              Tective · Quality
+            </p>
+          </div>
           <div className="text-right">
             <p className="max-w-[16rem] truncate text-xs text-white/80">{operator.email}</p>
             <SignOutButton className="h-auto px-0 text-xs text-white/70 hover:bg-transparent hover:text-white" />
@@ -317,6 +321,7 @@ function SessionShell({
           >
             <ArrowLeft className="size-5" />
           </Button>
+          <TectiveLogo size={28} />
           <div className="min-w-0 flex-1">
             <p className="truncate text-xs tracking-[0.18em] text-white/60 uppercase">
               {session.hiveSerial || "New SkyHive"}

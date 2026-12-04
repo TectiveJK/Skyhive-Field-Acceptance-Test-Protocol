@@ -6,7 +6,7 @@ Repository: [github.com/TectiveJK/Skyhive-Field-Acceptance-Test-Protocol](https:
 
 One hive, **five drones**, **fifteen batteries**. Each test tells the operator what to do, the expected procedure, and the expected result, then records Pass / Fail / Blocked / N/A.
 
-Access is limited to **Tective Google SSO**. Only Google accounts whose email ends in `@tective.nl` can sign in. Every other address is refused.
+Access is limited to **Tective Google SSO**. Only Google accounts whose email ends in `@tective.nl` can sign in. Every other address is refused. The Tective logo appears on sign-in, the home header, and the session bar.
 
 ## Open the app
 

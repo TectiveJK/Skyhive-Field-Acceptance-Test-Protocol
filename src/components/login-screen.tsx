@@ -1,5 +1,6 @@
 import { ALLOWED_EMAIL_DOMAIN } from "@/lib/sso"
 import { GoogleSignInButton, SampleSignInButton } from "@/components/google-sign-in-button"
+import { TectiveLogo } from "@/components/tective-logo"
 
 export function LoginScreen({
   error,
@@ -17,9 +18,12 @@ export function LoginScreen({
     <div className="flex min-h-dvh flex-col bg-paper">
       <header className="bg-navy px-5 pb-12 pt-[max(1.5rem,env(safe-area-inset-top))] text-white">
         <div className="mx-auto max-w-md">
-          <p className="text-xs font-semibold tracking-[0.22em] text-white/60 uppercase">
-            Tective · Quality
-          </p>
+          <div className="flex items-center gap-3">
+            <TectiveLogo size={52} />
+            <p className="text-xs font-semibold tracking-[0.22em] text-white/60 uppercase">
+              Tective · Quality
+            </p>
+          </div>
           <h1 className="mt-3 font-heading text-3xl leading-tight font-semibold tracking-tight">
             Sign in to SkyHive field acceptance
           </h1>
