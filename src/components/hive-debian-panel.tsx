@@ -143,20 +143,21 @@ export function HiveDebianPanel({
       setActionError(missingReason(deb, host, hostValue, session.hiveDebPackage))
       return
     }
-    const missing: string[] = []
-    if (!debFile) missing.push("Choose the .deb file so this app can copy it to the hive")
-    if (!password.trim()) missing.push("Enter the tective SSH password")
-    if (missing.length) {
+    if (!debFile || !password.trim()) {
+      const missing: string[] = []
+      if (!debFile) missing.push("Choose the .deb file so this app can copy it to the hive")
+      if (!password.trim()) missing.push("Enter the tective SSH password")
       setActionError(`${missing.join(". ")}.`)
       return
     }
 
+    const packageFile = debFile
     setInstalling(true)
     setActionError(null)
     setLog([])
 
     const form = new FormData()
-    form.set("file", debFile, deb)
+    form.set("file", packageFile, deb)
     form.set("filename", deb)
     form.set("host", host)
     form.set("ip", session.hiveIp.trim() || suggested?.boardcom || "")
