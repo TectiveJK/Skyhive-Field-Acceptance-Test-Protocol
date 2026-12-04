@@ -69,7 +69,7 @@ Not in this subset (leave them on the engineering plan): HITL/SITL fault injecti
 2. Start a new SkyHive and enter serial, hive IP, site, crew and software.
 3. Complete the briefing before the first flight.
 4. Walk tests in order. **SI-10 SkyHive serial number** is always counted as passed (no Pass/Fail pad) so a complete run can close **29/29**. Enter the serial on that page or on the unit record. Then visual inspection and the **SkyHive pre-flight system inspection** (top surface, gripper arms, emergency buttons). **Power and startup** comes next: cold start, GCS laptop on the hive LAN (10.0.1.1 / 255.255.0.0), SkyCommand and vehicle IDs, connectivity, then **Open hive UI**. On Open hive UI, pick the hive from the **Hive IP directory** (Networking Convention Overview: IBB / Skyfence / Agri Boardcom addresses) then Power on, Arm and Calibrate. Lift, carousel and hatch wait until every hive part is green. Ground tests can run first; airborne tests warn until briefing is ticked.
-5. On each test page you can **Edit** Why this test, What you do, and Expected procedure. SI-10, PHY-01 and SI-11 have no Expected procedure or Expected result blocks. Those edits stay on this iPad.
+5. On each test page you can **Edit** Why this test, What you do, Expected procedure, and Expected result. SI-10, PHY-01 and SI-11 have no Expected procedure or Expected result blocks. Those edits stay on this iPad.
 6. **Upload photo** on a test page to keep camera or library pictures with that result.
 7. Sign off, export JSON, and **Export PDF** to save the field report as a file on this computer (it does not open the print dialog).
 

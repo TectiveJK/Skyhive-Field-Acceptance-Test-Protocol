@@ -30,6 +30,7 @@ export function resolveTest(test: TestDef, edits: ProtocolEdits): TestDef {
     description: override.description ?? test.description,
     operatorDoes: override.operatorDoes?.length ? override.operatorDoes : test.operatorDoes,
     procedure: override.procedure?.length ? override.procedure : test.procedure,
+    expectedResult: override.expectedResult ?? test.expectedResult,
   }
 }
 

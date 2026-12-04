@@ -51,6 +51,7 @@ export interface TestCopyOverride {
   description?: string
   operatorDoes?: string[]
   procedure?: string[]
+  expectedResult?: string
 }
 
 export interface TestResult {

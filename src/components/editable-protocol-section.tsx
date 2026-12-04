@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button"
 export function EditableProtocolSection({
   title,
   titleClassName,
+  sectionClassName = "rounded-3xl bg-white p-5 shadow-sm ring-1 ring-navy/10",
   editing,
   onEdit,
   onCancel,
@@ -16,6 +17,7 @@ export function EditableProtocolSection({
 }: {
   title: string
   titleClassName: string
+  sectionClassName?: string
   editing: boolean
   onEdit: () => void
   onCancel: () => void
@@ -25,7 +27,7 @@ export function EditableProtocolSection({
   editor: ReactNode
 }) {
   return (
-    <section className="rounded-3xl bg-white p-5 shadow-sm ring-1 ring-navy/10">
+    <section className={sectionClassName}>
       <div className="flex items-start justify-between gap-3">
         {titleClassName.includes("font-heading") ? (
           <h2 className={titleClassName}>{title}</h2>

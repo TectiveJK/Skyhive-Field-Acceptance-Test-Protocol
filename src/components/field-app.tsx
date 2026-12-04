@@ -667,11 +667,14 @@ function TestScreen({
   const result = session.tests[testId]
   const briefed = briefingComplete(session)
   const [edits, setEdits] = useState<ProtocolEdits>({})
-  const [section, setSection] = useState<null | "why" | "does" | "procedure">(null)
+  const [section, setSection] = useState<
+    null | "why" | "does" | "procedure" | "result"
+  >(null)
   const [whyDraft, setWhyDraft] = useState("")
   const [descriptionDraft, setDescriptionDraft] = useState("")
   const [doesDraft, setDoesDraft] = useState("")
   const [procedureDraft, setProcedureDraft] = useState("")
+  const [resultDraft, setResultDraft] = useState("")
 
   useEffect(() => {
     setEdits(loadProtocolEdits())
@@ -917,12 +920,38 @@ function TestScreen({
       )}
 
       {!hideProcedureAndResult && (
-        <section className="rounded-3xl border border-pass/30 bg-pass-soft p-5">
-          <h2 className="font-heading text-lg font-semibold text-pass">
-            Expected result
-          </h2>
-          <p className="mt-2 text-sm leading-relaxed text-navy">{test.expectedResult}</p>
-        </section>
+        <EditableProtocolSection
+          title="Expected result"
+          titleClassName="font-heading text-lg font-semibold text-pass"
+          sectionClassName="rounded-3xl border border-pass/30 bg-pass-soft p-5"
+          editing={section === "result"}
+          onEdit={() => {
+            setResultDraft(test.expectedResult)
+            setSection("result")
+          }}
+          onCancel={() => setSection(null)}
+          onSave={() =>
+            patchCopy({
+              expectedResult: resultDraft.trim() || test.expectedResult,
+            })
+          }
+          onRestore={() => {
+            setResultDraft(base.expectedResult)
+            patchCopy({ expectedResult: base.expectedResult })
+          }}
+          editor={
+            <Textarea
+              className="min-h-28 bg-white"
+              value={resultDraft}
+              onChange={(event) => setResultDraft(event.target.value)}
+              placeholder="Expected result"
+            />
+          }
+        >
+          <p className="mt-2 text-sm leading-relaxed text-navy">
+            {test.expectedResult}
+          </p>
+        </EditableProtocolSection>
       )}
 
       {test.id.startsWith("SI-") && (
