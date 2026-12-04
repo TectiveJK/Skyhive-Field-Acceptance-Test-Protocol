@@ -5,8 +5,8 @@ import { ExternalLink, Power, Shield, Target } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { HiveIpDirectory } from "@/components/hive-ip-directory"
+import { hiveMdnsHost, type HiveDirectoryEntry } from "@/lib/hive-directory"
 import { emptyHiveUi, hiveUiUrl, HIVE_PARTS, partTone } from "@/lib/hive-ui"
-import type { HiveDirectoryEntry } from "@/lib/hive-directory"
 import type { HiveUiState, Session } from "@/lib/types"
 
 export function HiveUiPanel({
@@ -93,7 +93,11 @@ export function HiveUiPanel({
         selectedIp={session.hiveIp}
         onPick={(entry: HiveDirectoryEntry) => {
           setIpError(null)
-          onChange({ ...session, hiveIp: entry.boardcom })
+          onChange({
+            ...session,
+            hiveIp: entry.boardcom,
+            hiveHost: hiveMdnsHost(entry.name),
+          })
         }}
       />
 

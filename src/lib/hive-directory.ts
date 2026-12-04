@@ -156,3 +156,34 @@ export function filterHiveDirectory(
     )
   })
 }
+
+/** mDNS name used on the GCS laptop, e.g. Skyhive-sf-004 → skyhive-sf-004.local */
+export function hiveMdnsHost(name: string): string {
+  const token = name.trim().toLowerCase().replace(/\s+/g, "")
+  if (!token) return ""
+  return token.endsWith(".local") ? token : `${token}.local`
+}
+
+export function suggestedHiveEntry(
+  serial: string,
+  ip: string
+): HiveDirectoryEntry | null {
+  const family = familyFromSerial(serial)
+  const byFamily = family
+    ? HIVE_DIRECTORY.filter((entry) => entry.family === family)
+    : HIVE_DIRECTORY
+  const serialMatch = byFamily.find((entry) => entryMatchesSerial(entry, serial))
+  if (serialMatch) return serialMatch
+  const trimmedIp = ip.trim()
+  if (family && trimmedIp) {
+    const match = HIVE_DIRECTORY.find(
+      (entry) => entry.family === family && entry.boardcom === trimmedIp
+    )
+    if (match) return match
+  }
+  if (trimmedIp) {
+    const matches = HIVE_DIRECTORY.filter((entry) => entry.boardcom === trimmedIp)
+    if (matches.length === 1) return matches[0]
+  }
+  return null
+}

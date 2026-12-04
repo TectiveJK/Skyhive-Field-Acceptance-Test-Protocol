@@ -15,10 +15,12 @@ export function HiveIpDirectory({
   serial,
   selectedIp,
   onPick,
+  description = "Boardcom address for each SkyHive, from Networking Convention Overview. Tap a row to fill Hive IP, then open the hive UI.",
 }: {
   serial: string
   selectedIp: string
   onPick: (entry: HiveDirectoryEntry) => void
+  description?: string
 }) {
   const suggestedFamily = familyFromSerial(serial)
   const [family, setFamily] = useState<HiveFamily>(suggestedFamily ?? "Skyfence")
@@ -32,10 +34,7 @@ export function HiveIpDirectory({
   return (
     <div className="rounded-3xl bg-white p-5 shadow-sm ring-1 ring-navy/10">
       <h2 className="font-heading text-lg font-semibold text-navy">Hive IP directory</h2>
-      <p className="mt-1 text-sm text-muted-foreground">
-        Boardcom address for each SkyHive, from Networking Convention Overview. Tap a row to fill
-        Hive IP, then open the hive UI.
-      </p>
+      <p className="mt-1 text-sm text-muted-foreground">{description}</p>
       <div className="mt-3 flex gap-2">
         {HIVE_FAMILIES.map((item) => (
           <button

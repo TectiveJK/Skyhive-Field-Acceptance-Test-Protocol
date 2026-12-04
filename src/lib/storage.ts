@@ -37,6 +37,9 @@ function normalizeSession(session: Session): Session {
   return {
     ...session,
     hiveIp: session.hiveIp ?? "",
+    hiveHost: session.hiveHost ?? "",
+    hiveDebPackage: session.hiveDebPackage ?? "",
+    hiveDebUpdatedAt: session.hiveDebUpdatedAt ?? null,
     hiveUi: { ...emptyHiveUi(), ...session.hiveUi },
     tests,
   }
