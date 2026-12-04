@@ -68,7 +68,7 @@ Not in this subset (leave them on the engineering plan): HITL/SITL fault injecti
 1. Sign in with a `@tective.nl` account.
 2. Start a new SkyHive and enter serial, hive IP, site, crew and software.
 3. Complete the briefing before the first flight.
-4. Walk tests in order. **SI-10 SkyHive serial number** is always counted as passed (no Pass/Fail pad) so a complete run can close **29/29**. Enter the serial on that page or on the unit record. Then visual inspection and the **SkyHive pre-flight system inspection** (top surface, gripper arms, emergency buttons). **Power and startup** comes next: cold start, GCS laptop on the hive LAN (10.0.1.1 / 255.255.0.0), SkyCommand and vehicle IDs, **Connectivity**, then **Open hive UI**. On Connectivity, put the hive debian filename (for example `hive_0.1.0-b4+26ccd98_amd64.deb`) in **Update hive software**. The page fills the GCS laptop commands (`scp` to `tective@<hive>.local:/home/tective/deploy`, `ssh`, `cd deploy/`, `sudo apt install ./hive_….deb`). Copy them or download the script and run them on the operating computer. On Open hive UI, pick the hive from the **Hive IP directory** (Networking Convention Overview: IBB / Skyfence / Agri Boardcom addresses) then Power on, Arm and Calibrate. Lift, carousel and hatch wait until every hive part is green. Ground tests can run first; airborne tests warn until briefing is ticked.
+4. Walk tests in order. **SI-10 SkyHive serial number** is always counted as passed (no Pass/Fail pad) so a complete run can close **29/29**. Enter the serial on that page or on the unit record. Then visual inspection and the **SkyHive pre-flight system inspection** (top surface, gripper arms, emergency buttons). **Power and startup** comes next: cold start, GCS laptop on the hive LAN (10.0.1.1 / 255.255.0.0), SkyCommand and vehicle IDs, **Connectivity**, then **Open hive UI**. On Connectivity, choose the hive debian (for example `hive_0.1.0-b4+26ccd98_amd64.deb`) in **Update hive software**, enter the tective password, and tap **Install on hive**. The app copies the file and runs `apt install` — no terminal. Do this from the GCS laptop on the hive LAN (`npm run dev`); the live website cannot SSH to the hive. On Open hive UI, pick the hive from the **Hive IP directory** (Networking Convention Overview: IBB / Skyfence / Agri Boardcom addresses) then Power on, Arm and Calibrate. Lift, carousel and hatch wait until every hive part is green. Ground tests can run first; airborne tests warn until briefing is ticked.
 5. On each test page you can **Edit** Why this test, What you do, Expected procedure, and Expected result. SI-10, PHY-01 and SI-11 have no Expected procedure or Expected result blocks. Those edits stay on this iPad.
 6. **Upload photo** on a test page to keep camera or library pictures with that result.
 7. Sign off, export JSON, and **Export PDF** to save the field report as a file on this computer (it does not open the print dialog).
@@ -77,18 +77,19 @@ N/A still needs an engineering reason in the notes. Do not fly a blocked or fail
 
 ## Update hive software
 
-On **Power and startup → Connectivity**, put the hive debian filename in **Update hive software**. Example: `hive_0.1.0-b4+26ccd98_amd64.deb`. Type it or choose the `.deb` file. Pick the hive in the directory so the host is set (for example `skyhive-sf-004.local`).
+On **Power and startup → Connectivity**, choose the hive debian in **Update hive software**. Example: `hive_0.1.0-b4+26ccd98_amd64.deb`. Pick the hive in the directory so the host is set (for example `skyhive-sf-004.local`). Enter the tective SSH password and tap **Install on hive**.
 
-The page fills the same GCS laptop commands as a field install:
+This app then runs the same steps as a GCS laptop terminal, without you opening one:
 
 ```bash
 scp Downloads/Hive/hive_0.1.0-b4+26ccd98_amd64.deb tective@skyhive-sf-004.local:/home/tective/deploy
 ssh tective@skyhive-sf-004.local
 cd deploy/
 sudo apt install ./hive_0.1.0-b4+26ccd98_amd64.deb
+sudo reboot
 ```
 
-**Copy commands** and paste them in a terminal on the operating computer, or **Download update script** and run that script there. The iPad browser cannot SSH to the hive; the password prompt is still on the laptop. The debian name is stored on the unit record and shown on the field report.
+Use the **local app on the GCS laptop** (`npm run dev`, laptop on the hive LAN). The live website cannot reach `*.local` or `10.0.2.x`. Copy commands / download script remain as a fallback. The hive password is not stored. The debian name is recorded on the unit and shown on the field report.
 
 Clone this protocol from GitHub:
 

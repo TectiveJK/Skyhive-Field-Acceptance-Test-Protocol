@@ -1,6 +1,7 @@
 export const HIVE_SSH_USER = "tective"
 export const HIVE_DEPLOY_DIR = "/home/tective/deploy"
 export const HIVE_DEB_LOCAL_DIR = "Downloads/Hive"
+export const HIVE_DEB_MAX_BYTES = 120 * 1024 * 1024
 
 const DEB_NAME = /^hive_[A-Za-z0-9][A-Za-z0-9.+_-]*\.deb$/
 const HOST_NAME = /^[a-z0-9][a-z0-9.-]*[a-z0-9]$/
@@ -23,6 +24,27 @@ export function hiveSshHost(raw: string): string | null {
   }
   if (!HOST_NAME.test(trimmed)) return null
   return trimmed
+}
+
+/** Only hive LAN names (.local) and RFC1918 addresses. Never a public host. */
+export function isAllowedHiveSshHost(raw: string): boolean {
+  const host = hiveSshHost(raw)
+  if (!host) return false
+  if (host.endsWith(".local")) return true
+  if (!IPV4.test(host)) return false
+  const [a, b] = host.split(".").map(Number)
+  if (a === 10) return true
+  if (a === 192 && b === 168) return true
+  if (a === 172 && b >= 16 && b <= 31) return true
+  return false
+}
+
+export function hiveAptInstallCommand(deb: string): string {
+  return `cd ${HIVE_DEPLOY_DIR} && sudo -S -p "" DEBIAN_FRONTEND=noninteractive apt-get install -y ./${deb}`
+}
+
+export function hiveRebootCommand(): string {
+  return `sudo -S -p "" reboot`
 }
 
 export function hiveUpdateCommands(deb: string, host: string): string[] {

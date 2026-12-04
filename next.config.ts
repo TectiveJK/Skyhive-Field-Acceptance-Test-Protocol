@@ -1,6 +1,13 @@
 import type { NextConfig } from "next"
 
 const nextConfig: NextConfig = {
+  serverExternalPackages: ["ssh2"],
+  experimental: {
+    proxyClientMaxBodySize: "150mb",
+    serverActions: {
+      bodySizeLimit: "150mb",
+    },
+  },
   turbopack: {
     rules: {
       "*.css": {

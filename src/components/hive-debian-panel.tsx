@@ -1,12 +1,13 @@
 "use client"
 
 import { useMemo, useRef, useState } from "react"
-import { Check, Copy, Download, Package } from "lucide-react"
+import { Check, Copy, Download, LoaderCircle, Package, Upload } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { HiveIpDirectory } from "@/components/hive-ip-directory"
 import {
   HIVE_DEB_LOCAL_DIR,
+  HIVE_DEB_MAX_BYTES,
   hiveDebFileName,
   hiveSshHost,
   hiveUpdateCommands,
@@ -28,12 +29,17 @@ export function HiveDebianPanel({
   onChange: (session: Session) => boolean
 }) {
   const fileRef = useRef<HTMLInputElement>(null)
+  const [debFile, setDebFile] = useState<File | null>(null)
+  const [password, setPassword] = useState("")
+  const [reboot, setReboot] = useState(true)
   const [copied, setCopied] = useState(false)
+  const [installing, setInstalling] = useState(false)
+  const [log, setLog] = useState<string[]>([])
   const [actionError, setActionError] = useState<string | null>(null)
   const suggested = suggestedHiveEntry(session.hiveSerial, session.hiveIp)
   const suggestedHost = suggested ? hiveMdnsHost(suggested.name) : ""
   const hostValue = session.hiveHost.trim() || suggestedHost
-  const deb = hiveDebFileName(session.hiveDebPackage)
+  const deb = hiveDebFileName(debFile?.name ?? session.hiveDebPackage)
   const host = hiveSshHost(hostValue)
   const commands = useMemo(
     () => (deb && host ? hiveUpdateCommands(deb, host) : null),
@@ -57,11 +63,19 @@ export function HiveDebianPanel({
     if (!file) return
     const name = hiveDebFileName(file.name)
     if (!name) {
+      setDebFile(null)
       setActionError(
         "Use a hive debian file such as hive_0.1.0-b4+26ccd98_amd64.deb"
       )
       return
     }
+    if (file.size <= 0 || file.size > HIVE_DEB_MAX_BYTES) {
+      setDebFile(null)
+      setActionError("Debian file must be a hive package under 120 MB.")
+      return
+    }
+    setDebFile(file)
+    setLog([])
     patch({ hiveDebPackage: name, hiveDebUpdatedAt: null })
     if (fileRef.current) fileRef.current.value = ""
   }
@@ -124,6 +138,98 @@ export function HiveDebianPanel({
     rememberUpdate(deb, host)
   }
 
+  async function installOnHive() {
+    if (!deb || !host) {
+      setActionError(missingReason(deb, host, hostValue, session.hiveDebPackage))
+      return
+    }
+    const missing: string[] = []
+    if (!debFile) missing.push("Choose the .deb file so this app can copy it to the hive")
+    if (!password.trim()) missing.push("Enter the tective SSH password")
+    if (missing.length) {
+      setActionError(`${missing.join(". ")}.`)
+      return
+    }
+
+    setInstalling(true)
+    setActionError(null)
+    setLog([])
+
+    const form = new FormData()
+    form.set("file", debFile, deb)
+    form.set("filename", deb)
+    form.set("host", host)
+    form.set("ip", session.hiveIp.trim() || suggested?.boardcom || "")
+    form.set("password", password)
+    form.set("reboot", reboot ? "1" : "0")
+
+    try {
+      const response = await fetch("/api/hive-install", {
+        method: "POST",
+        body: form,
+      })
+      const type = response.headers.get("content-type") || ""
+      if (!type.includes("ndjson")) {
+        const payload = (await response.json().catch(() => null)) as {
+          error?: string
+        } | null
+        setActionError(
+          payload?.error ||
+            "Install could not start. Use this app on the GCS laptop while it is on the hive LAN."
+        )
+        return
+      }
+
+      const reader = response.body?.getReader()
+      if (!reader) {
+        setActionError("No install log from the hive.")
+        return
+      }
+      const decoder = new TextDecoder()
+      let buffer = ""
+      let sawError: string | null = null
+      let doneHost: string | null = null
+      while (true) {
+        const { value, done } = await reader.read()
+        if (done) break
+        buffer += decoder.decode(value, { stream: true })
+        const lines = buffer.split("\n")
+        buffer = lines.pop() ?? ""
+        for (const line of lines) {
+          if (!line.trim()) continue
+          try {
+            const event = JSON.parse(line) as {
+              line?: string
+              error?: string
+              done?: string
+            }
+            if (event.line) setLog((current) => [...current, event.line!])
+            if (event.error) sawError = event.error
+            if (event.done) doneHost = event.done
+          } catch {
+            setLog((current) => [...current, line])
+          }
+        }
+      }
+      if (sawError) {
+        setActionError(sawError)
+        return
+      }
+      if (doneHost) {
+        rememberUpdate(deb, doneHost)
+        setPassword("")
+      } else if (!response.ok) {
+        setActionError("Install failed.")
+      }
+    } catch {
+      setActionError(
+        "Could not reach the install service. Open this app on the GCS laptop on the hive LAN."
+      )
+    } finally {
+      setInstalling(false)
+    }
+  }
+
   return (
     <section className="space-y-4">
       <div className="rounded-3xl bg-navy p-5 text-white shadow-sm">
@@ -134,9 +240,10 @@ export function HiveDebianPanel({
           {deb || "No debian file yet"}
         </p>
         <p className="mt-2 text-sm text-white/70">
-          Put the hive debian in this field. The app fills the same GCS laptop
-          commands: scp to /home/tective/deploy, ssh in, then sudo apt install.
-          Run them on the operating computer — this iPad cannot SSH to the hive.
+          Choose the hive debian, enter the tective password, tap Install on hive.
+          This app copies the file to /home/tective/deploy and runs apt install —
+          no terminal. The GCS laptop must be on the hive LAN. The live website
+          cannot SSH to the hive.
         </p>
         <label className="mt-4 grid gap-1.5">
           <span className="text-sm text-white/80">Hive debian file</span>
@@ -147,12 +254,13 @@ export function HiveDebianPanel({
             autoCorrect="off"
             spellCheck={false}
             placeholder="e.g. hive_0.1.0-b4+26ccd98_amd64.deb"
-            onChange={(event) =>
+            onChange={(event) => {
+              setDebFile(null)
               patch({
                 hiveDebPackage: event.target.value,
                 hiveDebUpdatedAt: null,
               })
-            }
+            }}
           />
         </label>
         <input
@@ -169,7 +277,7 @@ export function HiveDebianPanel({
           onClick={() => fileRef.current?.click()}
         >
           <Package className="size-5" />
-          Choose .deb file
+          {debFile ? `Chosen: ${debFile.name}` : "Choose .deb file"}
         </Button>
         {session.hiveDebPackage.trim() && !deb ? (
           <p className="mt-2 text-sm text-blocked-soft">
@@ -194,7 +302,51 @@ export function HiveDebianPanel({
             change it.
           </p>
         ) : null}
-        {commands ? (
+        <label className="mt-4 grid gap-1.5">
+          <span className="text-sm text-white/80">Hive password</span>
+          <Input
+            className="h-12 border-white/20 bg-white text-navy"
+            type="password"
+            autoComplete="current-password"
+            value={password}
+            onChange={(event) => {
+              setActionError(null)
+              setPassword(event.target.value)
+            }}
+            placeholder="tective SSH password"
+          />
+        </label>
+        <label className="mt-3 flex items-center gap-2 text-sm text-white/80">
+          <input
+            type="checkbox"
+            className="size-4 accent-white"
+            checked={reboot}
+            onChange={(event) => setReboot(event.target.checked)}
+          />
+          Reboot the hive after install
+        </label>
+        <Button
+          type="button"
+          className="mt-4 h-14 w-full rounded-2xl bg-white text-base text-navy hover:bg-white/90"
+          disabled={installing}
+          onClick={() => void installOnHive()}
+        >
+          {installing ? (
+            <LoaderCircle className="size-5 animate-spin" />
+          ) : (
+            <Upload className="size-5" />
+          )}
+          {installing ? "Installing on hive…" : "Install on hive"}
+        </Button>
+        {log.length > 0 ? (
+          <div className="mt-4 max-h-64 overflow-auto rounded-2xl bg-black/30 p-4 font-mono text-[12px] leading-relaxed text-white/90">
+            {log.map((line, index) => (
+              <div key={`${index}-${line.slice(0, 24)}`} className="whitespace-pre-wrap break-all">
+                {line}
+              </div>
+            ))}
+          </div>
+        ) : commands ? (
           <div className="mt-4 overflow-x-auto rounded-2xl bg-black/30 p-4 font-mono text-[12px] leading-relaxed text-white/90">
             {commands.map((line, index) => (
               <div key={line} className="whitespace-nowrap">
@@ -207,43 +359,43 @@ export function HiveDebianPanel({
           </div>
         ) : (
           <p className="mt-4 rounded-2xl bg-black/25 px-4 py-3 text-sm text-white/70">
-            Enter the debian filename and pick the hive. Commands appear here as
-            scp {HIVE_DEB_LOCAL_DIR}/hive_….deb tective@&lt;hive&gt;.local:…
+            Choose the debian file and pick the hive. Install runs{" "}
+            scp {HIVE_DEB_LOCAL_DIR}/hive_….deb then sudo apt install on the hive.
           </p>
         )}
         {actionError ? (
           <p className="mt-3 text-sm text-blocked-soft">{actionError}</p>
+        ) : session.hiveDebUpdatedAt ? (
+          <p className="mt-3 text-xs text-white/60">
+            Recorded {deb} for this unit.
+          </p>
         ) : null}
         <div className="mt-4 grid gap-3 sm:grid-cols-2">
           <Button
             type="button"
-            className="h-14 rounded-2xl bg-white text-base text-navy hover:bg-white/90"
+            variant="outline"
+            className="h-12 rounded-2xl border-white/30 bg-white/10 text-sm text-white hover:bg-white/20"
             onClick={() => void copyCommands()}
           >
-            {copied ? <Check className="size-5" /> : <Copy className="size-5" />}
+            {copied ? <Check className="size-4" /> : <Copy className="size-4" />}
             {copied ? "Copied" : "Copy commands"}
           </Button>
           <Button
             type="button"
             variant="outline"
-            className="h-14 rounded-2xl border-white/30 bg-white/10 text-base text-white hover:bg-white/20"
+            className="h-12 rounded-2xl border-white/30 bg-white/10 text-sm text-white hover:bg-white/20"
             onClick={downloadScript}
           >
-            <Download className="size-5" />
+            <Download className="size-4" />
             Download update script
           </Button>
         </div>
-        {session.hiveDebUpdatedAt ? (
-          <p className="mt-3 text-xs text-white/60">
-            Recorded {deb} for this unit.
-          </p>
-        ) : null}
       </div>
 
       <HiveIpDirectory
         serial={session.hiveSerial}
         selectedIp={session.hiveIp}
-        description="Tap a hive to set the SSH host (skyhive-sf-004.local) used in the install commands."
+        description="Tap a hive to set the SSH host (skyhive-sf-004.local) used for the install."
         onPick={pickHive}
       />
     </section>
