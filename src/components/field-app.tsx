@@ -220,13 +220,8 @@ function HomeScreen({
       </header>
 
       <main className="mx-auto max-w-3xl px-5 pt-6">
-        <h2 className="font-heading text-lg font-semibold text-navy">On this iPad</h2>
-        <p className="mt-1 text-sm text-muted-foreground">
-          Records stay in this browser. Add the page to the Home Screen so you can open it in the field without hunting for a tab.
-        </p>
-
         {sessions.length === 0 ? (
-          <div className="mt-6 rounded-3xl border border-dashed border-navy/20 bg-white p-8 text-center">
+          <div className="rounded-3xl border border-dashed border-navy/20 bg-white p-8 text-center">
             <ClipboardCheck className="mx-auto size-10 text-navy/40" />
             <p className="mt-3 font-medium text-navy">No units yet</p>
             <p className="mt-1 text-sm text-muted-foreground">
