@@ -51,7 +51,7 @@ This is the field subset of Tective’s Production & Field Acceptance Test Proto
 | Category | What you prove |
 | --- | --- |
 | Mechanical | SkyHive serial first; visual inspection; pre-flight hive checks (top surface, gripper arms, e-stop) |
-| Power | Cold start, GCS laptop on hive LAN, SkyCommand vehicle IDs, hive / five-drone links, then Open hive UI and calibrate |
+| Power | Cold start, GCS laptop on hive LAN, SkyCommand vehicle IDs, Connectivity (hive debian update, then hive / five-drone links), then Open hive UI and calibrate |
 | Lift, carousel and hatch | Storage lift, fifteen carousel positions, doors and battery hatch |
 | Each drone | Deploy, short flight, camera, store |
 | Batteries | Auto-swap and low-pack no-go |
@@ -74,3 +74,24 @@ Not in this subset (leave them on the engineering plan): HITL/SITL fault injecti
 7. Sign off, export JSON, and **Export PDF** to save the field report as a file on this computer (it does not open the print dialog).
 
 N/A still needs an engineering reason in the notes. Do not fly a blocked or failed aircraft to “see if it recovers.”
+
+## Update hive software
+
+On **Power and startup → Connectivity**, put the hive debian filename in **Update hive software**. Example: `hive_0.1.0-b4+26ccd98_amd64.deb`. Type it or choose the `.deb` file. Pick the hive in the directory so the host is set (for example `skyhive-sf-004.local`).
+
+The page fills the same GCS laptop commands as a field install:
+
+```bash
+scp Downloads/Hive/hive_0.1.0-b4+26ccd98_amd64.deb tective@skyhive-sf-004.local:/home/tective/deploy
+ssh tective@skyhive-sf-004.local
+cd deploy/
+sudo apt install ./hive_0.1.0-b4+26ccd98_amd64.deb
+```
+
+**Copy commands** and paste them in a terminal on the operating computer, or **Download update script** and run that script there. The iPad browser cannot SSH to the hive; the password prompt is still on the laptop. The debian name is stored on the unit record and shown on the field report.
+
+Clone this protocol from GitHub:
+
+```bash
+git clone https://github.com/TectiveJK/Skyhive-Field-Acceptance-Test-Protocol.git
+```
