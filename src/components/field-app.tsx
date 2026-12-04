@@ -3,6 +3,7 @@
 /* eslint-disable react-hooks/set-state-in-effect -- sessions hydrate from localStorage after mount */
 import { useEffect, useState, type ReactNode } from "react"
 import { EditableProtocolSection } from "@/components/editable-protocol-section"
+import { HiveDebianPanel } from "@/components/hive-debian-panel"
 import { HiveUiPanel } from "@/components/hive-ui-panel"
 import { TestPhotos } from "@/components/test-photos"
 import {
@@ -978,6 +979,10 @@ function TestScreen({
         </section>
       )}
 
+      {test.id === "COM-01" && (
+        <HiveDebianPanel session={session} onChange={onChange} />
+      )}
+
       {test.coverage === "hiveUi" && (
         <HiveUiPanel
           session={session}
@@ -1337,6 +1342,7 @@ function ReportScreen({
         </p>
         <dl className="mt-4 grid gap-1 text-sm">
           <div>Software: {session.skyCommandBuild || "—"}</div>
+          <div>Hive debian: {session.hiveDebPackage || "—"}</div>
           <div>Firmware: {session.droneFirmware || "—"}</div>
           <div>Weather: {session.weather || "—"}</div>
         </dl>

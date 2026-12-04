@@ -247,16 +247,18 @@ export const TESTS: TestDef[] = [
     title: "Connectivity",
     why: "If the hive, SkyCommand and a drone disagree, you cannot operate.",
     description:
-      "Confirm communications between the hive, SkyCommand and all five drones.",
+      "Confirm communications between the hive, SkyCommand and all five drones. If this hive needs a software update, install the hive debian from the GCS laptop first.",
     operatorDoes: [
+      "If the hive needs a software update, put the debian filename in Update hive software (for example hive_0.1.0-b4+26ccd98_amd64.deb). Copy the commands or download the script and run them on the GCS laptop.",
       "On SkyCommand, confirm hive link and five drone links.",
       "If a link drops, note when and whether it recovers.",
     ],
     procedure: [
+      "scp Downloads/Hive/hive_*.deb to tective@<hive>.local:/home/tective/deploy, ssh in, cd deploy, sudo apt install ./hive_*.deb.",
       "Hive connected. Five drones connected. No stale heartbeats during the check.",
     ],
     expectedResult:
-      "Hive, SkyCommand and all five drones remain in communication for the check.",
+      "Hive debian is installed when an update was required. Hive, SkyCommand and all five drones remain in communication for the check.",
     phase: "ground",
     coverage: "hive",
     duration: "10 min",

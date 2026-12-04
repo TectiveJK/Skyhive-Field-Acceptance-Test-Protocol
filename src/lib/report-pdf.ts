@@ -91,6 +91,8 @@ export async function exportReportPdf(session: Session) {
   doc.setFontSize(10)
   doc.text(`Software: ${session.skyCommandBuild || "—"}`, MARGIN, y)
   y += 5
+  doc.text(`Hive debian: ${session.hiveDebPackage || "—"}`, MARGIN, y)
+  y += 5
   doc.text(`Firmware: ${session.droneFirmware || "—"}`, MARGIN, y)
   y += 5
   doc.text(`Weather: ${session.weather || "—"}`, MARGIN, y)
