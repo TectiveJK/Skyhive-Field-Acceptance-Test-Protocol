@@ -1,4 +1,3 @@
-import { emptyGnssDenied } from "../src/lib/gnss-denied"
 import {
   acceptanceBlockers,
   applyAcceptanceGate,
@@ -21,31 +20,6 @@ function withRegenSupplyProven(session: Session): Session {
   }
 }
 
-function provenGnssFlight(label: string) {
-  return {
-    droneId: label,
-    batteryId: `BAT-${label}`,
-    gnssStatus: "Denied",
-    startTime: "2026-12-07T10:00",
-    endTime: "2026-12-07T10:05",
-    maxAltitude: "100 m",
-    duration: "5 min",
-    missionComplete: true,
-    returnToHive: true,
-    landingSuccess: true,
-    ulog: `${label}.ulg`,
-    observations: "Corridor within tolerance",
-    result: "pass" as ResultStatus,
-  }
-}
-
-function withGnssDeniedProven(session: Session): Session {
-  return {
-    ...session,
-    gnssDenied: [provenGnssFlight("D1"), provenGnssFlight("D1")],
-  }
-}
-
 function passAll(session: Session): Session {
   const now = new Date().toISOString()
   const tests = { ...session.tests }
@@ -57,7 +31,7 @@ function passAll(session: Session): Session {
       completedAt: now,
     }
   }
-  return withGnssDeniedProven(withRegenSupplyProven({
+  return withRegenSupplyProven({
     ...session,
     tests,
     drones: session.drones.map((drone) => ({
@@ -70,7 +44,7 @@ function passAll(session: Session): Session {
       ...slot,
       result: "pass",
     })),
-  }))
+  })
 }
 
 function setTest(session: Session, testId: string, status: ResultStatus, notes = "") {
@@ -187,9 +161,10 @@ assert(
       test.id === "GNSS-01" &&
       /GNSS-denied/i.test(test.operatorDoes.join(" ")) &&
       /two successful/i.test(test.operatorDoes.join(" ")) &&
-      /ULog/i.test(test.operatorDoes.join(" "))
+      /Download the ULog/i.test(test.operatorDoes.join(" ")) &&
+      /stored/i.test(test.operatorDoes.join(" "))
   ),
-  "GNSS-01 must record two GNSS-denied flights with ULog"
+  "GNSS-01 must download the ULog while the drone is stored"
 )
 
 const fresh = createSession()
@@ -228,15 +203,6 @@ const dualMissing = {
   },
 }
 assert(!canAccept(dualMissing), "GEN-01 pass without both supply functions must block acceptance")
-
-const gnssMissing = {
-  ...passAll(fresh),
-  gnssDenied: emptyGnssDenied(),
-}
-assert(
-  !canAccept(gnssMissing),
-  "GNSS-01 pass without two recorded flights must block acceptance"
-)
 
 const forged = applyAcceptanceGate({
   ...failed,

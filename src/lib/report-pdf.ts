@@ -17,12 +17,7 @@ function notesFor(session: Session, testId: string) {
   const result = session.tests[testId]
   const gnss =
     testId === "GNSS-01"
-      ? (session.gnssDenied ?? [])
-          .map(
-            (flight, index) =>
-              `F${index + 1} ${flight.droneId || "—"} ${flight.result ?? "open"} ${flight.ulog || ""}`
-          )
-          .join("; ")
+      ? (session.gnssUlogs ?? []).map((file) => file.name).join("; ")
       : ""
   return [
     result?.evidence,
@@ -255,27 +250,21 @@ export function buildReportPdf(raw: Session) {
 
   y = tableEnd + 10
 
-  const gnssFlights = session.gnssDenied ?? []
-  if (gnssFlights.some((flight) => flight.droneId.trim() || flight.result)) {
+  const gnssUlogs = session.gnssUlogs ?? []
+  if (gnssUlogs.length > 0) {
     y = nextY(doc, y, 12)
     doc.setFont("helvetica", "bold")
     doc.setFontSize(11)
     doc.setTextColor(...NAVY)
-    doc.text("GNSS-01 flights", MARGIN, y)
+    doc.text("GNSS-01 ULogs", MARGIN, y)
     y += 4
     autoTable(doc, {
       startY: y,
-      head: [["#", "Drone", "Battery", "GNSS", "ULog", "Mission", "Return", "Land", "Result"]],
-      body: gnssFlights.map((flight, index) => [
-        String(index + 1),
-        flight.droneId || "—",
-        flight.batteryId || "—",
-        flight.gnssStatus || "—",
-        flight.ulog || "—",
-        flight.missionComplete ? "yes" : "no",
-        flight.returnToHive ? "yes" : "no",
-        flight.landingSuccess ? "yes" : "no",
-        (flight.result ?? "open").toUpperCase(),
+      head: [["ULog", "Source", "Saved"]],
+      body: gnssUlogs.map((file) => [
+        file.name,
+        file.source,
+        file.capturedAt ? file.capturedAt.slice(0, 16).replace("T", " ") : "—",
       ]),
       styles: { fontSize: 8, cellPadding: 2, textColor: NAVY },
       headStyles: { fillColor: NAVY, textColor: 255, fontStyle: "bold" },

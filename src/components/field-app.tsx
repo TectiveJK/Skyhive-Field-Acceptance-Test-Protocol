@@ -1586,30 +1586,14 @@ function ReportScreen({
             })}
           </tbody>
         </table>
-        {(session.gnssDenied ?? []).some(
-          (flight) => flight.droneId.trim() || flight.result
-        ) ? (
+        {(session.gnssUlogs ?? []).length > 0 ? (
           <section className="mt-8">
-            <h2 className="font-heading text-lg font-semibold">GNSS-01 flights</h2>
-            <ul className="mt-2 space-y-3 text-sm">
-              {(session.gnssDenied ?? []).map((flight, index) => (
-                <li key={index} className="rounded-2xl bg-paper p-3">
-                  <p className="font-semibold">
-                    Flight {index + 1} · {flight.result ?? "open"} · {flight.droneId || "no drone"}
-                  </p>
-                  <p className="mt-1 text-muted-foreground">
-                    Battery {flight.batteryId || "—"} · GNSS {flight.gnssStatus || "—"} ·{" "}
-                    {flight.maxAltitude || "—"} · {flight.duration || "—"} · ULog{" "}
-                    {flight.ulog || "—"}
-                  </p>
-                  <p className="mt-1 text-muted-foreground">
-                    Mission {flight.missionComplete ? "complete" : "open"} · Return{" "}
-                    {flight.returnToHive ? "yes" : "no"} · Landing{" "}
-                    {flight.landingSuccess ? "yes" : "no"}
-                  </p>
-                  {flight.observations ? (
-                    <p className="mt-1">{flight.observations}</p>
-                  ) : null}
+            <h2 className="font-heading text-lg font-semibold">GNSS-01 ULogs</h2>
+            <ul className="mt-2 space-y-2 text-sm">
+              {(session.gnssUlogs ?? []).map((file) => (
+                <li key={file.id} className="rounded-2xl bg-paper p-3">
+                  {file.name} · {file.source}
+                  {file.capturedAt ? ` · ${file.capturedAt.slice(0, 10)}` : ""}
                 </li>
               ))}
             </ul>

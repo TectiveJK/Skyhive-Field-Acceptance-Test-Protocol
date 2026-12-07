@@ -1,16 +1,25 @@
 "use client"
 
-import { Checkbox } from "@/components/ui/checkbox"
+import { useRef, useState } from "react"
+import { Download, LoaderCircle } from "lucide-react"
+import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
-import { Textarea } from "@/components/ui/textarea"
-import { ResultPad } from "@/components/result-pad"
 import {
-  emptyGnssDenied,
-  gnssDeniedComplete,
-  gnssDeniedFlightProven,
-  normalizeGnssDenied,
-} from "@/lib/gnss-denied"
-import type { GnssDeniedFlight, Session } from "@/lib/types"
+  hiveMdnsHost,
+  suggestedHiveEntry,
+} from "@/lib/hive-directory"
+import { hiveSshHost } from "@/lib/hive-debian"
+import { ulogFileName } from "@/lib/ulog"
+import type { Session, UlogRecord } from "@/lib/types"
+
+interface ListedUlog {
+  id: string
+  name: string
+  source: "hive" | "gcs"
+  path: string
+  size: number
+  mtime: string
+}
 
 export function GnssDeniedPanel({
   session,
@@ -19,18 +28,138 @@ export function GnssDeniedPanel({
   session: Session
   onChange: (session: Session) => boolean
 }) {
-  const flights = normalizeGnssDenied(session.gnssDenied)
-  const bothProven = gnssDeniedComplete(flights)
+  const fileRef = useRef<HTMLInputElement>(null)
+  const suggested = suggestedHiveEntry(session.hiveSerial, session.hiveIp)
+  const suggestedHost = suggested ? hiveMdnsHost(suggested.name) : ""
+  const hostValue = session.hiveHost.trim() || suggestedHost
+  const host = hiveSshHost(hostValue)
+  const [password, setPassword] = useState("")
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState<string | null>(null)
+  const [files, setFiles] = useState<ListedUlog[]>([])
+  const pulled = session.gnssUlogs ?? []
 
-  function patchFlight(index: number, next: Partial<GnssDeniedFlight>) {
-    const gnssDenied = flights.map((flight, i) =>
-      i === index ? { ...flight, ...next } : flight
-    )
-    onChange({ ...session, gnssDenied })
+  function patch(next: Partial<Session>) {
+    setError(null)
+    onChange({ ...session, ...next })
   }
 
-  function reset() {
-    onChange({ ...session, gnssDenied: emptyGnssDenied() })
+  function remember(name: string, source: UlogRecord["source"]) {
+    const now = new Date().toISOString()
+    const gnssUlogs = [
+      { id: crypto.randomUUID(), name, source, capturedAt: now },
+      ...pulled.filter((item) => item.name !== name),
+    ]
+    const result = session.tests["GNSS-01"]
+    onChange({
+      ...session,
+      hiveHost: host || session.hiveHost,
+      gnssUlogs,
+      tests: {
+        ...session.tests,
+        "GNSS-01": {
+          ...result,
+          evidence: result?.evidence.trim() || name,
+        },
+      },
+    })
+  }
+
+  async function downloadLog(file: ListedUlog) {
+    setBusy(true)
+    setError(null)
+    try {
+      const response = await fetch("/api/ulog", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({
+          action: "download",
+          host: host || hostValue,
+          ip: session.hiveIp,
+          password,
+          source: file.source,
+          path: file.path,
+        }),
+      })
+      if (!response.ok) {
+        const payload = (await response.json()) as { error?: string }
+        setError(payload.error || "Could not download that ULog.")
+        return
+      }
+      const blob = await response.blob()
+      const url = URL.createObjectURL(blob)
+      const anchor = document.createElement("a")
+      anchor.href = url
+      anchor.download = file.name
+      document.body.appendChild(anchor)
+      anchor.click()
+      anchor.remove()
+      window.setTimeout(() => URL.revokeObjectURL(url), 1_000)
+      remember(file.name, file.source)
+    } catch {
+      setError("Could not save that ULog on this device.")
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  async function downloadLatest() {
+    if (files.length > 0) {
+      await downloadLog(files[0])
+      return
+    }
+    setBusy(true)
+    setError(null)
+    try {
+      const response = await fetch("/api/ulog", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({
+          action: "list",
+          host: host || hostValue,
+          ip: session.hiveIp,
+          password,
+        }),
+      })
+      const payload = (await response.json()) as { files?: ListedUlog[]; error?: string }
+      if (!response.ok) {
+        setError(payload.error || "Could not list ULogs.")
+        return
+      }
+      const next = payload.files ?? []
+      setFiles(next)
+      if (next.length === 0) {
+        setError(
+          "No .ulg on this GCS or hive yet. Leave the drone stored. In SkyCommand or QGC, Analyze → Log Download while this vehicle is selected, then tap Download ULog again. Or attach a .ulg from this device."
+        )
+        return
+      }
+      await downloadLog(next[0])
+    } catch {
+      setError("Could not reach the local app. Use npm run dev on the GCS laptop on the hive LAN.")
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  function attachLocal(file: File | undefined) {
+    if (!file) return
+    const name = ulogFileName(file.name)
+    if (!name) {
+      setError("Use a PX4 ULog (.ulg).")
+      if (fileRef.current) fileRef.current.value = ""
+      return
+    }
+    const url = URL.createObjectURL(file)
+    const anchor = document.createElement("a")
+    anchor.href = url
+    anchor.download = name
+    document.body.appendChild(anchor)
+    anchor.click()
+    anchor.remove()
+    window.setTimeout(() => URL.revokeObjectURL(url), 1_000)
+    remember(name, "device")
+    if (fileRef.current) fileRef.current.value = ""
   }
 
   return (
@@ -69,33 +198,100 @@ export function GnssDeniedPanel({
         </dl>
       </div>
 
-      {flights.map((flight, index) => (
-        <FlightCard
-          key={index}
-          index={index}
-          flight={flight}
-          onChange={(next) => patchFlight(index, next)}
-        />
-      ))}
-
-      <p
-        className={`rounded-2xl px-4 py-3 text-sm ${
-          bothProven
-            ? "bg-pass-soft text-pass"
-            : "bg-paper text-navy ring-1 ring-navy/10"
-        }`}
-      >
-        {bothProven
-          ? "Two successful GNSS-denied flights are recorded. Acceptance can close this test."
-          : "Accepted will not close GNSS-01 as a pass until both flights have drone ID, GNSS status, mission complete, return, landing, a ULog name, and Pass."}
-      </p>
-      <button
-        type="button"
-        className="text-sm font-semibold text-navy underline"
-        onClick={reset}
-      >
-        Reset both flights
-      </button>
+      <div className="rounded-3xl bg-white p-5 shadow-sm ring-1 ring-navy/10">
+        <h2 className="font-heading text-lg font-semibold text-navy">
+          Download ULog
+        </h2>
+        <p className="mt-2 text-sm leading-relaxed text-navy/80">
+          Leave the drone stored. After landing it stays powered in the hive, so
+          you can pull the PX4 ULog without taking it out. Use this on the GCS
+          laptop on the hive LAN. The live website cannot reach the hive.
+        </p>
+        <label className="mt-4 grid gap-1.5">
+          <span className="text-sm font-medium text-navy">Hive host</span>
+          <Input
+            className="h-12"
+            value={hostValue}
+            onChange={(event) => patch({ hiveHost: event.target.value })}
+            placeholder="skyhive-sf-004.local"
+          />
+        </label>
+        <label className="mt-3 grid gap-1.5">
+          <span className="text-sm font-medium text-navy">
+            tective SSH password (hive copy)
+          </span>
+          <Input
+            className="h-12"
+            type="password"
+            value={password}
+            onChange={(event) => setPassword(event.target.value)}
+            placeholder="Needed only to copy logs off the hive"
+            autoComplete="current-password"
+          />
+        </label>
+        <div className="mt-4 flex flex-col gap-3 sm:flex-row">
+          <Button
+            className="h-14 flex-1 rounded-2xl text-base"
+            disabled={busy}
+            onClick={() => void downloadLatest()}
+          >
+            {busy ? (
+              <LoaderCircle className="size-5 animate-spin" />
+            ) : (
+              <Download className="size-5" />
+            )}
+            Download ULog
+          </Button>
+          <Button
+            type="button"
+            variant="outline"
+            className="h-14 flex-1 rounded-2xl text-base"
+            disabled={busy}
+            onClick={() => fileRef.current?.click()}
+          >
+            Attach ULog from this device
+          </Button>
+          <input
+            ref={fileRef}
+            type="file"
+            accept=".ulg,.ulog,application/octet-stream"
+            className="hidden"
+            onChange={(event) => attachLocal(event.target.files?.[0])}
+          />
+        </div>
+        {error ? (
+          <p className="mt-3 rounded-2xl bg-fail-soft px-4 py-3 text-sm text-fail">
+            {error}
+          </p>
+        ) : null}
+        {files.length > 0 ? (
+          <ul className="mt-4 divide-y divide-navy/10">
+            {files.map((file) => (
+              <li key={file.id}>
+                <button
+                  type="button"
+                  disabled={busy}
+                  onClick={() => void downloadLog(file)}
+                  className="flex min-h-14 w-full touch-manipulation items-center justify-between gap-3 py-3 text-left"
+                >
+                  <span className="min-w-0">
+                    <span className="block font-medium text-navy">{file.name}</span>
+                    <span className="block text-xs text-muted-foreground">
+                      {file.source === "hive" ? "Hive" : "This GCS"} · tap to save
+                    </span>
+                  </span>
+                  <Download className="size-4 shrink-0 text-navy" />
+                </button>
+              </li>
+            ))}
+          </ul>
+        ) : null}
+        {pulled.length > 0 ? (
+          <p className="mt-3 text-sm text-pass">
+            Saved on this test: {pulled.map((item) => item.name).join(", ")}
+          </p>
+        ) : null}
+      </div>
     </section>
   )
 }
@@ -108,171 +304,5 @@ function Param({ label, value }: { label: string; value: string }) {
       </dt>
       <dd className="mt-0.5 font-medium text-navy">{value}</dd>
     </div>
-  )
-}
-
-function FlightCard({
-  index,
-  flight,
-  onChange,
-}: {
-  index: number
-  flight: GnssDeniedFlight
-  onChange: (next: Partial<GnssDeniedFlight>) => void
-}) {
-  const proven = gnssDeniedFlightProven(flight)
-  return (
-    <div className="rounded-3xl bg-white p-5 shadow-sm ring-1 ring-navy/10">
-      <div className="flex items-end justify-between gap-3">
-        <h2 className="font-heading text-lg font-semibold text-navy">
-          Flight {index + 1}
-        </h2>
-        <span
-          className={`rounded-full px-3 py-1 text-xs font-semibold ${
-            proven ? "bg-pass-soft text-pass" : "bg-paper text-navy/70"
-          }`}
-        >
-          {proven ? "Recorded" : "Open"}
-        </span>
-      </div>
-      <div className="mt-4 grid gap-3 sm:grid-cols-2">
-        <label className="grid gap-1.5">
-          <span className="text-sm font-medium text-navy">Drone ID</span>
-          <Input
-            className="h-12"
-            value={flight.droneId}
-            onChange={(event) => onChange({ droneId: event.target.value })}
-            placeholder="D1 or airframe serial"
-          />
-        </label>
-        <label className="grid gap-1.5">
-          <span className="text-sm font-medium text-navy">Battery ID</span>
-          <Input
-            className="h-12"
-            value={flight.batteryId}
-            onChange={(event) => onChange({ batteryId: event.target.value })}
-            placeholder="Pack ID"
-          />
-        </label>
-        <label className="grid gap-1.5">
-          <span className="text-sm font-medium text-navy">GNSS status</span>
-          <Input
-            className="h-12"
-            value={flight.gnssStatus}
-            onChange={(event) => onChange({ gnssStatus: event.target.value })}
-            placeholder="Denied"
-          />
-        </label>
-        <label className="grid gap-1.5">
-          <span className="text-sm font-medium text-navy">Maximum altitude</span>
-          <Input
-            className="h-12"
-            value={flight.maxAltitude}
-            onChange={(event) => onChange({ maxAltitude: event.target.value })}
-            placeholder="m AGL"
-          />
-        </label>
-        <label className="grid gap-1.5">
-          <span className="text-sm font-medium text-navy">Mission start</span>
-          <Input
-            className="h-12"
-            type="datetime-local"
-            value={flight.startTime}
-            onChange={(event) => onChange({ startTime: event.target.value })}
-          />
-        </label>
-        <label className="grid gap-1.5">
-          <span className="text-sm font-medium text-navy">Mission end</span>
-          <Input
-            className="h-12"
-            type="datetime-local"
-            value={flight.endTime}
-            onChange={(event) => onChange({ endTime: event.target.value })}
-          />
-        </label>
-        <label className="grid gap-1.5">
-          <span className="text-sm font-medium text-navy">Actual duration</span>
-          <Input
-            className="h-12"
-            value={flight.duration}
-            onChange={(event) => onChange({ duration: event.target.value })}
-            placeholder="minutes"
-          />
-        </label>
-        <label className="grid gap-1.5">
-          <span className="text-sm font-medium text-navy">Flight log (ULog)</span>
-          <Input
-            className="h-12"
-            value={flight.ulog}
-            onChange={(event) => onChange({ ulog: event.target.value })}
-            placeholder="ULog filename or ID"
-          />
-        </label>
-      </div>
-      <ul className="mt-4 space-y-2">
-        <Tick
-          checked={flight.missionComplete}
-          title="Mission completed"
-          detail="The corridor job finished as planned."
-          onChange={(missionComplete) => onChange({ missionComplete })}
-        />
-        <Tick
-          checked={flight.returnToHive}
-          title="Return-to-Hive"
-          detail="The drone started and completed return on its own."
-          onChange={(returnToHive) => onChange({ returnToHive })}
-        />
-        <Tick
-          checked={flight.landingSuccess}
-          title="Landing success"
-          detail="Autonomous landing and storage inside the hive."
-          onChange={(landingSuccess) => onChange({ landingSuccess })}
-        />
-      </ul>
-      <label className="mt-4 grid gap-1.5">
-        <span className="text-sm font-medium text-navy">Operator observations</span>
-        <Textarea
-          className="min-h-24"
-          value={flight.observations}
-          onChange={(event) => onChange({ observations: event.target.value })}
-          placeholder="Path accuracy, warnings, failsafes, anything off the plan"
-        />
-      </label>
-      <div className="mt-4">
-        <p className="mb-2 text-sm font-medium text-navy">This flight</p>
-        <ResultPad
-          value={flight.result}
-          onChange={(result) => onChange({ result })}
-        />
-      </div>
-    </div>
-  )
-}
-
-function Tick({
-  checked,
-  title,
-  detail,
-  onChange,
-}: {
-  checked: boolean
-  title: string
-  detail: string
-  onChange: (value: boolean) => void
-}) {
-  return (
-    <li>
-      <label className="flex min-h-16 touch-manipulation items-start gap-3 rounded-2xl bg-paper px-3 py-3 ring-1 ring-navy/10">
-        <Checkbox
-          checked={checked}
-          className="mt-1 size-7"
-          onCheckedChange={(value) => onChange(value === true)}
-        />
-        <span>
-          <span className="block font-semibold text-navy">{title}</span>
-          <span className="mt-0.5 block text-sm text-muted-foreground">{detail}</span>
-        </span>
-      </label>
-    </li>
   )
 }

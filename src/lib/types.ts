@@ -42,6 +42,13 @@ export interface GnssDeniedFlight {
   result: ResultStatus | null
 }
 
+export interface UlogRecord {
+  id: string
+  name: string
+  source: "hive" | "gcs" | "device"
+  capturedAt: string
+}
+
 export interface TestDef {
   id: string
   categoryId: string
@@ -142,6 +149,7 @@ export interface Session {
   hiveUi: HiveUiState
   regenSupply: RegenSupplyState
   gnssDenied: GnssDeniedFlight[]
+  gnssUlogs: UlogRecord[]
   testDate: string
   location: string
   engineer: string
