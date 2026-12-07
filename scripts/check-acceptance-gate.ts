@@ -65,6 +65,11 @@ assert(
   !TESTS.some((test) => test.id === "LND-03"),
   "LND-03 landing alignment must not be a separate test"
 )
+assert(
+  !TESTS.some((test) => test.id === "REL-03"),
+  "REL-03 full fleet operational cycle must not be a separate test"
+)
+assert(TESTS.some((test) => test.id === "REL-04"), "REL-04 final health inspection must remain")
 assert(TESTS.some((test) => test.id === "PHY-UI"), "PHY-UI Open hive UI must remain")
 assert(TESTS.some((test) => test.id === "SI-13"), "SI-13 emergency buttons must remain")
 

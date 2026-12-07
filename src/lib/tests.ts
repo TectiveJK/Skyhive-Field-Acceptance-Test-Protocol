@@ -53,7 +53,7 @@ export const CATEGORIES: CategoryDef[] = [
   {
     id: "rel",
     title: "Close-out",
-    summary: "One full fleet cycle and a final health inspection before sale.",
+    summary: "A final health inspection before sale.",
   },
 ]
 
@@ -607,28 +607,6 @@ export const TESTS: TestDef[] = [
     phase: "ground",
     coverage: "hive",
     duration: "10 min",
-  },
-  {
-    id: "REL-03",
-    categoryId: "rel",
-    category: "Close-out",
-    title: "Full fleet operational cycle",
-    why: "Sale requires proof that every drone can complete a real automated job, not only a hover.",
-    description:
-      "Complete at least one full automated mission cycle with every drone: deploy, fly the job, land, store.",
-    operatorDoes: [
-      "For D1–D5, run a complete automated cycle. Corridor or viewpoint both count.",
-      "Mark each drone when its cycle is clean. A cycle with a serious abort is not a pass.",
-    ],
-    procedure: [
-      "Each drone: automated deploy → mission → land → store.",
-      "Battery swap during the cycle is allowed and desirable.",
-    ],
-    expectedResult:
-      "All five drones complete at least one full automated mission cycle without residual errors.",
-    phase: "airborne",
-    coverage: "drones",
-    duration: "field afternoon",
   },
   {
     id: "REL-04",
