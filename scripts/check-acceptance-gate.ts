@@ -87,6 +87,16 @@ assert(
   "GEN-01 Starting the ReGen must be the first power test"
 )
 assert(TESTS.some((test) => test.title === "Starting the ReGen"), "Starting the ReGen must exist")
+assert(
+  TESTS.some(
+    (test) =>
+      test.id === "DRN-05" &&
+      /stabilization/i.test(
+        `${test.description} ${test.operatorDoes.join(" ")} ${test.expectedResult}`
+      )
+  ),
+  "DRN-05 must include gimbal stabilization"
+)
 assert(TESTS.length === 20, "field subset must be 20 tests")
 
 const fresh = createSession()

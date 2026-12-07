@@ -27,7 +27,7 @@ export const CATEGORIES: CategoryDef[] = [
   {
     id: "drn",
     title: "Each of the five drones",
-    summary: "Propellers first, then deploy, fly, film, and store every aircraft.",
+    summary: "Propellers first, then deploy, fly, camera and gimbal (including stabilization), and store every aircraft.",
   },
   {
     id: "bat",
@@ -360,21 +360,23 @@ export const TESTS: TestDef[] = [
     categoryId: "drn",
     category: "Each of the five drones",
     title: "Camera and gimbal",
-    why: "A hive without usable video is not the product you are selling.",
+    why: "A hive without usable video, or with a gimbal that cannot hold the picture, is not the product you are selling.",
     description:
-      "For each drone, confirm live video, image quality, gimbal motion, orientation and the supported camera controls.",
+      "For each drone, confirm live video, image quality, gimbal motion, orientation, the supported camera controls, and gimbal stabilization.",
     operatorDoes: [
       "Open live video for the airborne or on-pad drone.",
       "Pan/tilt the gimbal through its supported range. Take one still if the system supports it.",
       "Confirm picture is sharp enough for the mission type and that orientation matches the aircraft.",
+      "Check gimbal stabilization: while the aircraft hovers or makes a small yaw, the horizon and look must stay steady. Stop if it hunts, lags, or follows the airframe.",
     ],
     procedure: [
       "Video appears without a long black screen.",
       "Gimbal follows commands. Horizon/orientation is correct.",
       "Controls that this configuration advertises actually work.",
+      "Stabilization holds the picture when the airframe moves. No hunting, lag or drift.",
     ],
     expectedResult:
-      "Each drone delivers stable live video and correct gimbal/camera control.",
+      "Each drone delivers stable live video, correct gimbal/camera control, and gimbal stabilization that holds the picture.",
     phase: "airborne",
     coverage: "drones",
     duration: "3–5 min per drone",
