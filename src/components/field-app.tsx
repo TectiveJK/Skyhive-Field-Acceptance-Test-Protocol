@@ -5,6 +5,7 @@ import { useEffect, useState, type ReactNode } from "react"
 import { EditableProtocolSection } from "@/components/editable-protocol-section"
 import { HiveDebianPanel } from "@/components/hive-debian-panel"
 import { HiveUiPanel } from "@/components/hive-ui-panel"
+import { GimbalScriptPanel } from "@/components/gimbal-script"
 import { PropellerOrientationDiagram } from "@/components/propeller-orientation"
 import { TrailerPeripherals } from "@/components/trailer-peripherals"
 import { RegenPanel } from "@/components/regen-panel"
@@ -983,6 +984,7 @@ function TestScreen({
       </EditableProtocolSection>
 
       {test.id === "DRN-01" ? <PropellerOrientationDiagram /> : null}
+      {test.id === "DRN-05" ? <GimbalScriptPanel /> : null}
       {test.id === "PKG-01" ? <TrailerPeripherals /> : null}
 
       <EditableProtocolSection

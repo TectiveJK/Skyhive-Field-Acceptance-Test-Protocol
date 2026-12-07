@@ -118,9 +118,13 @@ assert(
       ) &&
       /thermal/i.test(
         `${test.description} ${test.operatorDoes.join(" ")} ${test.expectedResult}`
-      )
+      ) &&
+      /Jeroen/i.test(test.operatorDoes.join(" ")) &&
+      /vibration/i.test(test.operatorDoes.join(" ")) &&
+      /pass or fail/i.test(test.operatorDoes.join(" ")) &&
+      /Actual result/i.test(test.operatorDoes.join(" "))
   ),
-  "DRN-05 must include gimbal stabilization and thermal camera"
+  "DRN-05 must include gimbal stabilization, thermal camera, and Jeroen’s vibration script review/record"
 )
 assert(
   TESTS.filter((test) => test.categoryId === "phy")[1]?.id === "PKG-01",

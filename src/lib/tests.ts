@@ -28,7 +28,7 @@ export const CATEGORIES: CategoryDef[] = [
     id: "drn",
     title: "Each of the five drones",
     summary:
-      "Propellers first, then deploy, fly, camera and gimbal (stabilization and thermal), and store every aircraft.",
+      "Propellers first, then deploy, fly, camera and gimbal (stabilization, thermal, and Jeroen’s vibration script), and store every aircraft.",
   },
   {
     id: "bat",
@@ -392,14 +392,17 @@ export const TESTS: TestDef[] = [
     categoryId: "drn",
     category: "Each of the five drones",
     title: "Camera and gimbal",
-    why: "A hive without usable video, a gimbal that cannot hold the picture, or a thermal camera that does not work, is not the product you are selling.",
+    why: "A hive without usable video, a gimbal that cannot hold the picture, or a thermal camera that does not work, is not the product you are selling. Gimbal vibration will be measured by Jeroen’s script, not guessed.",
     description:
-      "For each drone, confirm live video, image quality, gimbal motion, orientation, the supported camera controls, gimbal stabilization, and the thermal camera.",
+      "For each drone, confirm live video, image quality, gimbal motion, orientation, the supported camera controls, gimbal stabilization, the thermal camera, and Jeroen’s gimbal vibration script (planned automation: pass/fail).",
     operatorDoes: [
       "Open live video for the airborne or on-pad drone.",
       "Pan/tilt the gimbal through its supported range. Take one still if the system supports it.",
       "Confirm picture is sharp enough for the mission type and that orientation matches the aircraft.",
       "Check gimbal stabilization: while the aircraft hovers or makes a small yaw, the horizon and look must stay steady. Stop if it hunts, lags, or follows the airframe.",
+      "Run Jeroen’s gimbal vibration script on this aircraft (planned automation). It measures gimbal vibration and returns pass or fail. Do not accept a blank, crashed or incomplete run.",
+      "Review the script output: pass means vibration is inside the limit; fail means stop that drone. Record the same outcome on this drone (Pass or Fail). Paste the script line in Actual result / notes and take a photo of the script screen.",
+      "Until the script is issued, keep the visual stabilization check and note “script not issued yet” in Actual result / notes. When it is issued, the script pass/fail is the recorded result for vibration.",
       "Switch to the thermal camera. Confirm the feed appears, is oriented correctly, and shows heat contrast (not a dead or flat frame). If this aircraft has no thermal camera, mark N/A with that reason.",
     ],
     procedure: [
@@ -407,10 +410,11 @@ export const TESTS: TestDef[] = [
       "Gimbal follows commands. Horizon/orientation is correct.",
       "Controls that this configuration advertises actually work.",
       "Stabilization holds the picture when the airframe moves. No hunting, lag or drift.",
+      "Jeroen’s script returns pass or fail for gimbal vibration. That output is reviewed on this page and recorded on the matching drone, with the script line in notes and a photo of the screen.",
       "Thermal camera feed is live, oriented correctly and shows heat contrast, or N/A with an engineering reason.",
     ],
     expectedResult:
-      "Each drone delivers stable live video, correct gimbal/camera control, gimbal stabilization that holds the picture, and a working thermal camera.",
+      "Each drone delivers stable live video, correct gimbal/camera control, gimbal stabilization that holds the picture, a working thermal camera, and a reviewed pass from Jeroen’s gimbal vibration script (or a recorded note that the script is not issued yet).",
     phase: "airborne",
     coverage: "drones",
     duration: "5–8 min per drone",
