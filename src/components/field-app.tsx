@@ -258,7 +258,7 @@ function ArchiveBanner({ archive }: { archive: ArchiveState }) {
   return (
     <p className="rounded-2xl bg-white px-4 py-3 text-sm text-navy/80 shadow-sm ring-1 ring-navy/10">
       Tective archive — engineering and management can open these reports from any
-      signed-in @tective.nl device. This iPad keeps a copy if the network drops.
+      signed-in @tective.nl device. This app keeps a copy if the network drops.
     </p>
   )
 }

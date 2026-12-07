@@ -32,7 +32,7 @@ export function TestPhotos({
         },
       ]
       if (!onChange(next)) {
-        setError("Photo was not saved. Free some space on this iPad and try again.")
+        setError("Photo was not saved. Free some space on this app and try again.")
       }
     } catch {
       setError("This photo could not be read. Use the camera, or a JPEG or PNG.")

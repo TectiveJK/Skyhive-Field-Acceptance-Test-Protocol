@@ -64,7 +64,7 @@ export function LoginScreen({
 
         <p className="mt-8 text-sm leading-relaxed text-muted-foreground">
           Personal Gmail or any address outside @{ALLOWED_EMAIL_DOMAIN} is refused. Field
-          records stay in this iPad’s browser after you sign in.
+          records stay in this app’s browser after you sign in.
         </p>
       </main>
     </div>

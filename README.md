@@ -1,6 +1,6 @@
 # SkyHive Field Acceptance
 
-iPad field checklist for proving a **new-build SkyHive** is ready to sell.
+Field checklist for proving a **new-build SkyHive** is ready to sell. Opens on Tective iPads and other Tective computers.
 
 Repository: [github.com/TectiveJK/Skyhive-Field-Acceptance-Test-Protocol](https://github.com/TectiveJK/Skyhive-Field-Acceptance-Test-Protocol)
 
@@ -10,9 +10,9 @@ Access is limited to **Tective Google SSO**. Only Google accounts whose email en
 
 ## Open the app
 
-Field iPad: [https://skyhive-field-acceptance.apps.grok.bot](https://skyhive-field-acceptance.apps.grok.bot)
+Field app: [https://skyhive-field-acceptance.apps.grok.bot](https://skyhive-field-acceptance.apps.grok.bot)
 
-Sign in with your `@tective.nl` Google account, then **Share → Add to Home Screen**. Acceptance reports are stored in the Tective archive, so engineering and management can open previous results from any signed-in device. Each iPad also keeps a local copy if the network drops.
+Sign in with your `@tective.nl` Google account. On an iPad you can then **Share → Add to Home Screen**. Acceptance reports are stored in the Tective archive, so engineering and management can open previous results from any signed-in device. This app also keeps a local copy if the network drops.
 
 ## Run locally
 
@@ -69,9 +69,9 @@ Not in this subset (leave them on the engineering plan): HITL/SITL fault injecti
 2. Start a new SkyHive and enter serial, hive IP, site, crew and software.
 3. Complete the briefing before the first flight.
 4. Walk tests in order. **SI-10 SkyHive serial number** is always counted as passed (no Pass/Fail pad) so a complete run can close **29/29**. Enter the serial on that page or on the unit record. Then visual inspection and the **SkyHive pre-flight system inspection** (top surface, gripper arms, emergency buttons). **Power and startup** comes next: cold start, GCS laptop on the hive LAN (10.0.1.1 / 255.255.0.0), SkyCommand and vehicle IDs, **Connectivity**, then **Open hive UI**. On Connectivity, choose the hive debian (for example `hive_0.1.0-b4+26ccd98_amd64.deb`) in **Update hive software**, enter the tective password, and tap **Install on hive**. The app copies the file and runs `apt install` — no terminal. Do this from the GCS laptop on the hive LAN (`npm run dev`); the live website cannot SSH to the hive. On Open hive UI, pick the hive from the **Hive IP directory** (Networking Convention Overview: IBB / Skyfence / Agri Boardcom addresses) then Power on, Arm and Calibrate. Lift, carousel and hatch wait until every hive part is green. Ground tests can run first; airborne tests warn until briefing is ticked.
-5. On each test page you can **Edit** Why this test, What you do, Expected procedure, and Expected result. SI-10, PHY-01 and SI-11 have no Expected procedure or Expected result blocks. Those edits stay on this iPad.
+5. On each test page you can **Edit** Why this test, What you do, Expected procedure, and Expected result. SI-10, PHY-01 and SI-11 have no Expected procedure or Expected result blocks. Those edits stay on this app.
 6. **Upload photo** on a test page to keep camera or library pictures with that result.
-7. Sign off, export JSON, and **Export PDF** to save the field report as a file on this computer (it does not open the print dialog). Every save also writes the report to the **Tective archive**, so another signed-in laptop or iPad sees the same unit list. **Accepted** is locked until every mandatory test is closed — see **Final acceptance** below.
+7. Sign off, export JSON, and **Export PDF** to save the field report as a file on this computer (it does not open the print dialog). Every save also writes the report to the **Tective archive**, so another signed-in Tective computer sees the same unit list. **Accepted** is locked until every mandatory test is closed — see **Final acceptance** below.
 
 N/A still needs an engineering reason in the notes. Do not fly a blocked or failed aircraft to “see if it recovers.”
 
@@ -90,11 +90,11 @@ The app will not let anyone mark a unit **Accepted** while a mandatory test is f
 
 If a drone test is marked Pass, all five aircraft must be passed. If **PHY-02 Lift** is marked Pass, all five lift positions must be passed. If **PHY-03 Carousel** is marked Pass, all fifteen carousel positions must be passed.
 
-Sign-off lists the blocking tests, greys out **Accepted**, and ignores a tap. **Rejected** and **Pending retest** stay available so a unit that cannot ship can still be closed. Home cards show **Not accepted**, **Pending retest**, **Rejected**, or **Accepted**. The archive, this iPad’s local copy, JSON export, and the PDF all strip a forged Accepted, so a report cannot be stored as accepted while mandatory work is still open.
+Sign-off lists the blocking tests, greys out **Accepted**, and ignores a tap. **Rejected** and **Pending retest** stay available so a unit that cannot ship can still be closed. Home cards show **Not accepted**, **Pending retest**, **Rejected**, or **Accepted**. The archive, this app’s local copy, JSON export, and the PDF all strip a forged Accepted, so a report cannot be stored as accepted while mandatory work is still open.
 
 ## Tective archive
 
-Signed-in `@tective.nl` accounts share one report list. A record started on a field iPad appears for engineering and management on any other authorised device. Deletes remove it from the archive, not only from that iPad. If the hive site has no network, the iPad still keeps a local copy and uploads it when the link is back.
+Signed-in `@tective.nl` accounts share one report list. A record started in this app appears for engineering and management on any other authorised device. Deletes remove it from the archive, not only from that computer. If the hive site has no network, this app still keeps a local copy and uploads it when the link is back.
 
 ## Update hive software
 

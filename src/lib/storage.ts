@@ -27,7 +27,7 @@ export function saveSessions(
     return {
       ok: false,
       reason:
-        "This iPad is out of storage for photos. Remove a photo or export the record, then try again.",
+        "This app is out of storage for photos. Remove a photo or export the record, then try again.",
     }
   }
 }
