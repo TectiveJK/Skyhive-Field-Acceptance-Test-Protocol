@@ -107,6 +107,7 @@ export function createSession(): Session {
       result: null,
     })),
     signoff: emptySignoff(),
+    savedBy: "",
   }
 }
 
@@ -215,4 +216,35 @@ export function withHiveSerial(session: Session, hiveSerial: string): Session {
 
 export function touch(session: Session): Session {
   return { ...session, updatedAt: new Date().toISOString() }
+}
+
+export function normalizeSession(session: Session): Session {
+  const tests: Record<string, TestResult> = { ...session.tests }
+  for (const test of TESTS) {
+    const existing = tests[test.id]
+    tests[test.id] = existing
+      ? { ...emptyResult(), ...existing, photos: existing.photos ?? [] }
+      : emptyResult()
+  }
+  tests["SI-10"] = {
+    ...tests["SI-10"],
+    status: "pass",
+    completedAt: tests["SI-10"]?.completedAt ?? new Date().toISOString(),
+  }
+  return {
+    ...session,
+    hiveIp: session.hiveIp ?? "",
+    hiveHost: session.hiveHost ?? "",
+    hiveDebPackage: session.hiveDebPackage ?? "",
+    hiveDebUpdatedAt: session.hiveDebUpdatedAt ?? null,
+    hiveUi: { ...emptyHiveUi(), ...session.hiveUi },
+    savedBy: session.savedBy ?? "",
+    tests,
+  }
+}
+
+export function isReportId(id: string): boolean {
+  return /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(
+    id
+  )
 }

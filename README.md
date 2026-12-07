@@ -12,7 +12,7 @@ Access is limited to **Tective Google SSO**. Only Google accounts whose email en
 
 Field iPad: [https://skyhive-field-acceptance.apps.grok.bot](https://skyhive-field-acceptance.apps.grok.bot)
 
-Sign in with your `@tective.nl` Google account, then **Share → Add to Home Screen**. Records stay in that iPad’s browser.
+Sign in with your `@tective.nl` Google account, then **Share → Add to Home Screen**. Acceptance reports are stored in the Tective archive, so engineering and management can open previous results from any signed-in device. Each iPad also keeps a local copy if the network drops.
 
 ## Run locally
 
@@ -25,7 +25,7 @@ npm run dev
 
 Open [http://127.0.0.1:4317](http://127.0.0.1:4317).
 
-Local development needs `AUTH_SECRET` in the environment (a long random string; do not commit it). With no Google OAuth secrets on this machine, `next dev` offers a **sample `@tective.nl` operator**. Production builds never include that path.
+Local development needs `AUTH_SECRET` in the environment (a long random string; do not commit it). With no Google OAuth secrets on this machine, `next dev` offers a **sample `@tective.nl` operator**. Production builds never include that path. Local reports use an in-memory sample archive; the published app uses its own Postgres database.
 
 ## Tective SSO
 
@@ -71,9 +71,13 @@ Not in this subset (leave them on the engineering plan): HITL/SITL fault injecti
 4. Walk tests in order. **SI-10 SkyHive serial number** is always counted as passed (no Pass/Fail pad) so a complete run can close **29/29**. Enter the serial on that page or on the unit record. Then visual inspection and the **SkyHive pre-flight system inspection** (top surface, gripper arms, emergency buttons). **Power and startup** comes next: cold start, GCS laptop on the hive LAN (10.0.1.1 / 255.255.0.0), SkyCommand and vehicle IDs, **Connectivity**, then **Open hive UI**. On Connectivity, choose the hive debian (for example `hive_0.1.0-b4+26ccd98_amd64.deb`) in **Update hive software**, enter the tective password, and tap **Install on hive**. The app copies the file and runs `apt install` — no terminal. Do this from the GCS laptop on the hive LAN (`npm run dev`); the live website cannot SSH to the hive. On Open hive UI, pick the hive from the **Hive IP directory** (Networking Convention Overview: IBB / Skyfence / Agri Boardcom addresses) then Power on, Arm and Calibrate. Lift, carousel and hatch wait until every hive part is green. Ground tests can run first; airborne tests warn until briefing is ticked.
 5. On each test page you can **Edit** Why this test, What you do, Expected procedure, and Expected result. SI-10, PHY-01 and SI-11 have no Expected procedure or Expected result blocks. Those edits stay on this iPad.
 6. **Upload photo** on a test page to keep camera or library pictures with that result.
-7. Sign off, export JSON, and **Export PDF** to save the field report as a file on this computer (it does not open the print dialog).
+7. Sign off, export JSON, and **Export PDF** to save the field report as a file on this computer (it does not open the print dialog). Every save also writes the report to the **Tective archive**, so another signed-in laptop or iPad sees the same unit list.
 
 N/A still needs an engineering reason in the notes. Do not fly a blocked or failed aircraft to “see if it recovers.”
+
+## Tective archive
+
+Signed-in `@tective.nl` accounts share one report list. A record started on a field iPad appears for engineering and management on any other authorised device. Deletes remove it from the archive, not only from that iPad. If the hive site has no network, the iPad still keeps a local copy and uploads it when the link is back.
 
 ## Update hive software
 

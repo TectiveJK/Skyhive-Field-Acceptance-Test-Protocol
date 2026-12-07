@@ -131,6 +131,7 @@ export interface Session {
   liftPositions: PositionCheck[]
   carouselPositions: PositionCheck[]
   signoff: Signoff
+  savedBy?: string
 }
 
 export interface Operator {

@@ -42,26 +42,69 @@ import {
   saveProtocolEdits,
   type ProtocolEdits,
 } from "@/lib/protocol-edits"
+import {
+  dropReport,
+  fetchReport,
+  fetchReports,
+  mergeReports,
+  pushReport,
+} from "@/lib/report-archive"
 import { exportReportPdf } from "@/lib/report-pdf"
 import { exportSession, loadSessions, saveSessions, upsertSession } from "@/lib/storage"
 import { BRIEFING_ITEMS, CATEGORIES, PROTOCOL, TESTS } from "@/lib/tests"
 import type { Operator, ResultStatus, Session, TestPhoto, View } from "@/lib/types"
+
+type ArchiveState =
+  | { kind: "loading" }
+  | { kind: "central" }
+  | { kind: "sample" }
+  | { kind: "offline"; detail: string }
 
 export function FieldApp({ operator }: { operator: Operator }) {
   const [ready, setReady] = useState(false)
   const [sessions, setSessions] = useState<Session[]>([])
   const [activeId, setActiveId] = useState<string | null>(null)
   const [view, setView] = useState<View>({ name: "home" })
+  const [archive, setArchive] = useState<ArchiveState>({ kind: "loading" })
 
   useEffect(() => {
-    setSessions(loadSessions())
-    setReady(true)
-  }, [])
+    let cancelled = false
+    async function hydrate() {
+      const local = loadSessions()
+      if (!cancelled) {
+        setSessions(local)
+        setReady(true)
+      }
+      const remote = await fetchReports()
+      if (cancelled) return
+      if ("error" in remote) {
+        setArchive({ kind: "offline", detail: remote.error })
+        return
+      }
+      const merged = mergeReports(local, remote)
+      setSessions(merged.sessions)
+      saveSessions(merged.sessions)
+      setArchive({ kind: operator.sample ? "sample" : "central" })
+      for (const item of merged.toUpload) {
+        const ok = await pushReport(item)
+        if (!ok && !cancelled) {
+          setArchive({
+            kind: "offline",
+            detail: "Could not copy a local record into the Tective archive.",
+          })
+        }
+      }
+    }
+    void hydrate()
+    return () => {
+      cancelled = true
+    }
+  }, [operator.sample])
 
   const session = sessions.find((item) => item.id === activeId) ?? null
 
   function persist(nextSession: Session): boolean {
-    const updated = touch(nextSession)
+    const updated = touch({ ...nextSession, savedBy: operator.email })
     const next = upsertSession(sessions, updated)
     const saved = saveSessions(next)
     if (!saved.ok) {
@@ -70,6 +113,16 @@ export function FieldApp({ operator }: { operator: Operator }) {
     }
     setSessions(next)
     setActiveId(updated.id)
+    void pushReport(updated).then((ok) => {
+      if (!ok) {
+        setArchive({
+          kind: "offline",
+          detail: "Saved on this device. The Tective archive could not be reached.",
+        })
+      } else if (archive.kind === "offline") {
+        setArchive({ kind: operator.sample ? "sample" : "central" })
+      }
+    })
     return true
   }
 
@@ -82,6 +135,14 @@ export function FieldApp({ operator }: { operator: Operator }) {
   function openSession(id: string) {
     setActiveId(id)
     setView({ name: "tests" })
+    void fetchReport(id).then((fresh) => {
+      if (!fresh) return
+      setSessions((current) => {
+        const next = upsertSession(current, fresh)
+        saveSessions(next)
+        return next
+      })
+    })
   }
 
   function removeSession(id: string) {
@@ -92,6 +153,7 @@ export function FieldApp({ operator }: { operator: Operator }) {
       return
     }
     setSessions(next)
+    void dropReport(id)
     if (activeId === id) {
       setActiveId(null)
       setView({ name: "home" })
@@ -111,6 +173,7 @@ export function FieldApp({ operator }: { operator: Operator }) {
       <HomeScreen
         operator={operator}
         sessions={sessions}
+        archive={archive}
         onStart={startNew}
         onOpen={openSession}
         onRemove={removeSession}
@@ -163,15 +226,49 @@ export function FieldApp({ operator }: { operator: Operator }) {
   )
 }
 
+function ArchiveBanner({ archive }: { archive: ArchiveState }) {
+  if (archive.kind === "loading") {
+    return (
+      <p className="rounded-2xl bg-white px-4 py-3 text-sm text-muted-foreground shadow-sm ring-1 ring-navy/10">
+        Opening the Tective archive…
+      </p>
+    )
+  }
+  if (archive.kind === "offline") {
+    return (
+      <p className="rounded-2xl bg-blocked-soft px-4 py-3 text-sm text-blocked">
+        {archive.detail} This device still has a local copy. Sign in on another
+        computer after the link is back to see shared reports.
+      </p>
+    )
+  }
+  if (archive.kind === "sample") {
+    return (
+      <p className="rounded-2xl bg-white px-4 py-3 text-sm text-navy/80 shadow-sm ring-1 ring-navy/10">
+        Sample archive on this computer. After publish, signed-in @tective.nl
+        accounts share one report list across devices.
+      </p>
+    )
+  }
+  return (
+    <p className="rounded-2xl bg-white px-4 py-3 text-sm text-navy/80 shadow-sm ring-1 ring-navy/10">
+      Tective archive — engineering and management can open these reports from any
+      signed-in @tective.nl device. This iPad keeps a copy if the network drops.
+    </p>
+  )
+}
+
 function HomeScreen({
   operator,
   sessions,
+  archive,
   onStart,
   onOpen,
   onRemove,
 }: {
   operator: Operator
   sessions: Session[]
+  archive: ArchiveState
   onStart: () => void
   onOpen: (id: string) => void
   onRemove: (id: string) => void
@@ -221,12 +318,14 @@ function HomeScreen({
       </header>
 
       <main className="mx-auto max-w-3xl px-5 pt-6">
+        <ArchiveBanner archive={archive} />
         {sessions.length === 0 ? (
-          <div className="rounded-3xl border border-dashed border-navy/20 bg-white p-8 text-center">
+          <div className="mt-4 rounded-3xl border border-dashed border-navy/20 bg-white p-8 text-center">
             <ClipboardCheck className="mx-auto size-10 text-navy/40" />
-            <p className="mt-3 font-medium text-navy">No units yet</p>
+            <p className="mt-3 font-medium text-navy">No units in the archive yet</p>
             <p className="mt-1 text-sm text-muted-foreground">
               Start a record, walk the hive, and tick tests as you complete them.
+              Engineering and management can open it from any signed-in Tective device.
             </p>
           </div>
         ) : (
@@ -250,6 +349,7 @@ function HomeScreen({
                         <span>
                           {stats.done}/{stats.total} tests · {stats.passed} pass
                         </span>
+                        {item.savedBy ? <span>Saved by {item.savedBy}</span> : null}
                       </span>
                     </button>
                     <button
@@ -257,7 +357,11 @@ function HomeScreen({
                       aria-label="Delete record"
                       className="touch-manipulation px-4 text-fail"
                       onClick={() => {
-                        if (confirm("Delete this SkyHive record from this iPad?")) {
+                        if (
+                          confirm(
+                            "Delete this SkyHive record from the Tective archive? Engineering will no longer see it on other devices."
+                          )
+                        ) {
                           onRemove(item.id)
                         }
                       }}
