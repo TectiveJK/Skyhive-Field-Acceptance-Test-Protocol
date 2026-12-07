@@ -26,6 +26,22 @@ export interface RegenSupplyState {
   gensetChargedNoDieselAt: string | null
 }
 
+export interface GnssDeniedFlight {
+  droneId: string
+  batteryId: string
+  gnssStatus: string
+  startTime: string
+  endTime: string
+  maxAltitude: string
+  duration: string
+  missionComplete: boolean
+  returnToHive: boolean
+  landingSuccess: boolean
+  ulog: string
+  observations: string
+  result: ResultStatus | null
+}
+
 export interface TestDef {
   id: string
   categoryId: string
@@ -125,6 +141,7 @@ export interface Session {
   hiveDebUpdatedAt: string | null
   hiveUi: HiveUiState
   regenSupply: RegenSupplyState
+  gnssDenied: GnssDeniedFlight[]
   testDate: string
   location: string
   engineer: string

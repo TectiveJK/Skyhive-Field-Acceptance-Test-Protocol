@@ -1,3 +1,4 @@
+import { emptyGnssDenied } from "../src/lib/gnss-denied"
 import {
   acceptanceBlockers,
   applyAcceptanceGate,
@@ -20,6 +21,31 @@ function withRegenSupplyProven(session: Session): Session {
   }
 }
 
+function provenGnssFlight(label: string) {
+  return {
+    droneId: label,
+    batteryId: `BAT-${label}`,
+    gnssStatus: "Denied",
+    startTime: "2026-12-07T10:00",
+    endTime: "2026-12-07T10:05",
+    maxAltitude: "100 m",
+    duration: "5 min",
+    missionComplete: true,
+    returnToHive: true,
+    landingSuccess: true,
+    ulog: `${label}.ulg`,
+    observations: "Corridor within tolerance",
+    result: "pass" as ResultStatus,
+  }
+}
+
+function withGnssDeniedProven(session: Session): Session {
+  return {
+    ...session,
+    gnssDenied: [provenGnssFlight("D1"), provenGnssFlight("D1")],
+  }
+}
+
 function passAll(session: Session): Session {
   const now = new Date().toISOString()
   const tests = { ...session.tests }
@@ -31,7 +57,7 @@ function passAll(session: Session): Session {
       completedAt: now,
     }
   }
-  return withRegenSupplyProven({
+  return withGnssDeniedProven(withRegenSupplyProven({
     ...session,
     tests,
     drones: session.drones.map((drone) => ({
@@ -44,7 +70,7 @@ function passAll(session: Session): Session {
       ...slot,
       result: "pass",
     })),
-  })
+  }))
 }
 
 function setTest(session: Session, testId: string, status: ResultStatus, notes = "") {
@@ -140,7 +166,30 @@ assert(
   ),
   "PKG-01 must check trailer peripherals from the numbered picture"
 )
-assert(TESTS.length === 21, "field subset must be 21 tests")
+assert(TESTS.length === 22, "field subset must be 22 tests")
+assert(
+  TESTS.some((test) => test.id === "GNSS-01"),
+  "GNSS-01 GNSS Denied corridor mission must exist"
+)
+assert(
+  TESTS.findIndex((test) => test.id === "GNSS-01") ===
+    TESTS.findIndex((test) => test.id === "FLT-01") + 1,
+  "GNSS-01 must follow FLT-01 fleet coordination"
+)
+assert(
+  TESTS.find((test) => test.id === "GNSS-01")?.categoryId === "gnss",
+  "GNSS-01 must be its own category, not combined with MSN-01"
+)
+assert(
+  TESTS.some(
+    (test) =>
+      test.id === "GNSS-01" &&
+      /GNSS-denied/i.test(test.operatorDoes.join(" ")) &&
+      /two successful/i.test(test.operatorDoes.join(" ")) &&
+      /ULog/i.test(test.operatorDoes.join(" "))
+  ),
+  "GNSS-01 must record two GNSS-denied flights with ULog"
+)
 
 const fresh = createSession()
 assert(!canAccept(fresh), "new session must not be acceptable")
@@ -178,6 +227,15 @@ const dualMissing = {
   },
 }
 assert(!canAccept(dualMissing), "GEN-01 pass without both supply functions must block acceptance")
+
+const gnssMissing = {
+  ...passAll(fresh),
+  gnssDenied: emptyGnssDenied(),
+}
+assert(
+  !canAccept(gnssMissing),
+  "GNSS-01 pass without two recorded flights must block acceptance"
+)
 
 const forged = applyAcceptanceGate({
   ...failed,

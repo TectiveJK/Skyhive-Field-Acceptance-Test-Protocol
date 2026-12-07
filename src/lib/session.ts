@@ -1,3 +1,4 @@
+import { emptyGnssDenied, gnssDeniedComplete, normalizeGnssDenied } from "./gnss-denied"
 import { emptyHiveUi } from "./hive-ui"
 import { emptyRegenSupply, regenSupplyComplete } from "./regen-supply"
 import { DRONE_TESTS, TESTS } from "./tests"
@@ -89,6 +90,7 @@ export function createSession(): Session {
     hiveDebUpdatedAt: null,
     hiveUi: emptyHiveUi(),
     regenSupply: emptyRegenSupply(),
+    gnssDenied: emptyGnssDenied(),
     testDate: now.toISOString().slice(0, 10),
     location: "",
     engineer: "",
@@ -262,6 +264,14 @@ export function acceptanceBlockers(session: Session): AcceptanceBlocker[] {
     }
   }
 
+  if ((session.tests["GNSS-01"]?.status ?? null) === "pass" && !gnssDeniedComplete(session.gnssDenied)) {
+    blockers.push({
+      testId: "GNSS-01",
+      reason:
+        "GNSS-01 · Two successful GNSS-denied corridor flights are not recorded (drone ID, GNSS status, mission, return, landing, ULog)",
+    })
+  }
+
   return blockers
 }
 
@@ -346,6 +356,7 @@ export function normalizeSession(session: Session): Session {
     hiveDebUpdatedAt: session.hiveDebUpdatedAt ?? null,
     hiveUi: { ...emptyHiveUi(), ...session.hiveUi },
     regenSupply: { ...emptyRegenSupply(), ...session.regenSupply },
+    gnssDenied: normalizeGnssDenied(session.gnssDenied),
     savedBy: session.savedBy ?? "",
     tests,
   })

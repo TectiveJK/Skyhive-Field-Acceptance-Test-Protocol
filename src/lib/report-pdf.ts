@@ -15,9 +15,19 @@ function pdfFileName(session: Session) {
 
 function notesFor(session: Session, testId: string) {
   const result = session.tests[testId]
+  const gnss =
+    testId === "GNSS-01"
+      ? (session.gnssDenied ?? [])
+          .map(
+            (flight, index) =>
+              `F${index + 1} ${flight.droneId || "—"} ${flight.result ?? "open"} ${flight.ulog || ""}`
+          )
+          .join("; ")
+      : ""
   return [
     result?.evidence,
     result?.notes,
+    gnss,
     result?.photos?.length
       ? `${result.photos.length} photo${result.photos.length === 1 ? "" : "s"}`
       : "",
@@ -244,6 +254,38 @@ export function buildReportPdf(raw: Session) {
   })
 
   y = tableEnd + 10
+
+  const gnssFlights = session.gnssDenied ?? []
+  if (gnssFlights.some((flight) => flight.droneId.trim() || flight.result)) {
+    y = nextY(doc, y, 12)
+    doc.setFont("helvetica", "bold")
+    doc.setFontSize(11)
+    doc.setTextColor(...NAVY)
+    doc.text("GNSS-01 flights", MARGIN, y)
+    y += 4
+    autoTable(doc, {
+      startY: y,
+      head: [["#", "Drone", "Battery", "GNSS", "ULog", "Mission", "Return", "Land", "Result"]],
+      body: gnssFlights.map((flight, index) => [
+        String(index + 1),
+        flight.droneId || "—",
+        flight.batteryId || "—",
+        flight.gnssStatus || "—",
+        flight.ulog || "—",
+        flight.missionComplete ? "yes" : "no",
+        flight.returnToHive ? "yes" : "no",
+        flight.landingSuccess ? "yes" : "no",
+        (flight.result ?? "open").toUpperCase(),
+      ]),
+      styles: { fontSize: 8, cellPadding: 2, textColor: NAVY },
+      headStyles: { fillColor: NAVY, textColor: 255, fontStyle: "bold" },
+      margin: { left: MARGIN, right: MARGIN },
+      didDrawPage: (data) => {
+        tableEnd = data.cursor?.y ?? tableEnd
+      },
+    })
+    y = tableEnd + 10
+  }
 
   if (session.signoff.defects.trim()) {
     const defectLines = doc.splitTextToSize(

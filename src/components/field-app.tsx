@@ -6,6 +6,7 @@ import { EditableProtocolSection } from "@/components/editable-protocol-section"
 import { HiveDebianPanel } from "@/components/hive-debian-panel"
 import { HiveUiPanel } from "@/components/hive-ui-panel"
 import { GimbalScriptPanel } from "@/components/gimbal-script"
+import { GnssDeniedPanel } from "@/components/gnss-denied-panel"
 import { PropellerOrientationDiagram } from "@/components/propeller-orientation"
 import { TrailerPeripherals } from "@/components/trailer-peripherals"
 import { RegenPanel } from "@/components/regen-panel"
@@ -401,10 +402,10 @@ function HomeScreen({
         <aside className="mt-8 rounded-3xl bg-navy/5 p-5 text-sm leading-relaxed text-navy/80">
           <p className="font-semibold text-navy">What this subset covers</p>
           <p className="mt-2">
-            The full Tective protocol has 63 scenarios. This app keeps the tests that prove a new hive is fit to sell: mechanics, package completeness, starting the ReGen, power, propeller orientation on each drone, flights, battery swap, a corridor and a viewpoint job, and close-out.
+            The full Tective protocol has 63 scenarios. This app keeps the tests that prove a new hive is fit to sell: mechanics, package completeness, starting the ReGen, power, propeller orientation on each drone, flights, battery swap, a corridor and a viewpoint job, a GNSS-denied corridor, and close-out.
           </p>
           <p className="mt-2">
-            It does not include HITL/SITL fault injection, GNSS-denied, or advanced in-flight command modes. Those stay on the engineering plan.
+            It does not include HITL/SITL fault injection or advanced in-flight command modes. Those stay on the engineering plan.
           </p>
         </aside>
       </main>
@@ -1124,6 +1125,10 @@ function TestScreen({
         <RegenPanel session={session} onChange={onChange} />
       )}
 
+      {test.id === "GNSS-01" && (
+        <GnssDeniedPanel session={session} onChange={onChange} />
+      )}
+
       {test.id === "COM-02" && (
         <HiveDebianPanel session={session} onChange={onChange} />
       )}
@@ -1581,6 +1586,35 @@ function ReportScreen({
             })}
           </tbody>
         </table>
+        {(session.gnssDenied ?? []).some(
+          (flight) => flight.droneId.trim() || flight.result
+        ) ? (
+          <section className="mt-8">
+            <h2 className="font-heading text-lg font-semibold">GNSS-01 flights</h2>
+            <ul className="mt-2 space-y-3 text-sm">
+              {(session.gnssDenied ?? []).map((flight, index) => (
+                <li key={index} className="rounded-2xl bg-paper p-3">
+                  <p className="font-semibold">
+                    Flight {index + 1} · {flight.result ?? "open"} · {flight.droneId || "no drone"}
+                  </p>
+                  <p className="mt-1 text-muted-foreground">
+                    Battery {flight.batteryId || "—"} · GNSS {flight.gnssStatus || "—"} ·{" "}
+                    {flight.maxAltitude || "—"} · {flight.duration || "—"} · ULog{" "}
+                    {flight.ulog || "—"}
+                  </p>
+                  <p className="mt-1 text-muted-foreground">
+                    Mission {flight.missionComplete ? "complete" : "open"} · Return{" "}
+                    {flight.returnToHive ? "yes" : "no"} · Landing{" "}
+                    {flight.landingSuccess ? "yes" : "no"}
+                  </p>
+                  {flight.observations ? (
+                    <p className="mt-1">{flight.observations}</p>
+                  ) : null}
+                </li>
+              ))}
+            </ul>
+          </section>
+        ) : null}
         {TESTS.some((test) => (session.tests[test.id]?.photos?.length ?? 0) > 0) ? (
           <section className="mt-8 space-y-5">
             <h2 className="font-heading text-lg font-semibold">Evidence photos</h2>

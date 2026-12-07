@@ -46,6 +46,12 @@ export const CATEGORIES: CategoryDef[] = [
     summary: "All five drones deploy in order without colliding mechanically.",
   },
   {
+    id: "gnss",
+    title: "GNSS-denied mission",
+    summary:
+      "One ReFly flies a simple corridor and returns to the hive without GNSS. MSN-01 is the GNSS-on corridor.",
+  },
+  {
     id: "rel",
     title: "Close-out",
     summary: "A final health inspection before sale.",
@@ -473,7 +479,7 @@ export const TESTS: TestDef[] = [
     title: "Corridor mission, hive to hive",
     why: "A complete autonomous job is the minimum a customer will pay for.",
     description:
-      "Fly one complete corridor mission: deploy, take-off, fly the corridor, return, land and store.",
+      "Fly one complete corridor mission with GNSS: deploy, take-off, fly the corridor, return, land and store. GNSS-denied corridor is GNSS-01, after fleet coordination — do not combine the two.",
     operatorDoes: [
       "Load an approved corridor plan that starts and ends at this hive.",
       "Let the hive run the job. Intervene only if safety requires it.",
@@ -557,6 +563,41 @@ export const TESTS: TestDef[] = [
       "All five drones deploy in the correct order with coordinated mechanics and no collision of the lift, doors or airframes.",
     phase: "airborne",
     coverage: "drones",
+    duration: "20–30 min",
+  },
+  {
+    id: "GNSS-01",
+    categoryId: "gnss",
+    category: "GNSS-denied mission",
+    title: "GNSS Denied corridor mission",
+    why: "MSN-01 only proves a corridor with GNSS. A customer still needs one ReFly to fly a simple corridor and come home when GNSS is denied. This is a dedicated airborne test, not a second tick on MSN-01.",
+    description:
+      "Airborne, single drone. Deploy one ReFly, fly a simple predefined corridor in GNSS-denied mode, stay inside approved path tolerances, return to this SkyHive, and store. Two successful flights. Proposed settings: 100 m AGL and 3–5 minutes — use the approved test plan if it differs.",
+    operatorDoes: [
+      "Confirm this drone is operational and all pre-flight checks for this flight are complete.",
+      "Confirm the approved test area and GNSS-denied operating conditions. Altitude and duration follow the approved plan (proposed start point: 100 m AGL, about 3–5 minutes).",
+      "Deploy one drone from this SkyHive. Automated take-off.",
+      "Load a simple, predefined corridor that starts and ends at this hive. Run it in GNSS-denied mode.",
+      "Watch position, altitude, speed and navigation. GNSS-denied navigation must stay up for the whole job.",
+      "Confirm the drone follows the planned corridor without unintended deviations and within approved flight tolerances.",
+      "Confirm the job completes and the drone starts its return to the hive on its own.",
+      "Verify autonomous landing and storage inside the hive. No critical warnings or unexpected failsafes.",
+      "Record this flight on this page: drone ID, battery ID, GNSS status, start/end, max altitude, duration, mission complete, return-to-hive, landing, ULog name, and observations.",
+      "Repeat until two successful flights are recorded. One pass is not enough.",
+    ],
+    procedure: [
+      "Pre-flight complete. Approved GNSS-denied area and plan.",
+      "One drone deploys and takes off from the hive.",
+      "Simple corridor runs in GNSS-denied mode. Navigation stays operational.",
+      "Track stays on the planned corridor within approved tolerances. No unexpected position jumps, loss of control or navigation failures.",
+      "Mission completes. Autonomous return, landing and storage succeed.",
+      "No critical warnings or unexpected failsafe activations. ULog available.",
+      "Two successful flights are recorded on this page.",
+    ],
+    expectedResult:
+      "Two successful GNSS-denied corridor flights: take-off from the hive, GNSS-denied navigation throughout, corridor within approved tolerances, autonomous return, landing and storage, no critical warnings, and a ULog for each flight.",
+    phase: "airborne",
+    coverage: "hive",
     duration: "20–30 min",
   },
   {
