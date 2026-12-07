@@ -100,7 +100,12 @@ assert(
   ),
   "DRN-05 must include gimbal stabilization and thermal camera"
 )
-assert(TESTS.length === 20, "field subset must be 20 tests")
+assert(
+  TESTS.filter((test) => test.categoryId === "phy")[1]?.id === "PKG-01",
+  "PKG-01 package completeness must follow SI-10"
+)
+assert(TESTS.some((test) => test.title === "Package completeness"), "Package completeness must exist")
+assert(TESTS.length === 21, "field subset must be 21 tests")
 
 const fresh = createSession()
 assert(!canAccept(fresh), "new session must not be acceptable")

@@ -46,11 +46,11 @@ Redirect URIs to register with Google (Web client). The live app must use the gr
 
 ## What is in the app
 
-This is the field subset of Tective’s Production & Field Acceptance Test Protocol (draft v1.0). The full protocol has 63 scenarios. This app keeps the 20 tests an operator can run on site that decide whether the unit ships.
+This is the field subset of Tective’s Production & Field Acceptance Test Protocol (draft v1.0). The full protocol has 63 scenarios. This app keeps the 21 tests an operator can run on site that decide whether the unit ships.
 
 | Category | What you prove |
 | --- | --- |
-| Mechanical | SkyHive serial first, then emergency buttons disengaged |
+| Mechanical | SkyHive serial first, then package completeness (cables, power supplies and other peripherals in the supplied boxes), then emergency buttons disengaged |
 | Power | Starting the ReGen first, then GCS laptop on hive LAN (hive debian update lives here), SkyCommand vehicle IDs, then Open hive UI (power on, arm, calibrate) |
 | Lift, carousel and hatch | Doors and hatches first, then storage lift and fifteen carousel positions |
 | Each drone | Propeller orientation first, then deploy, short flight, camera and gimbal (stabilization and thermal), store |
@@ -63,11 +63,12 @@ Not in this subset (leave them on the engineering plan): HITL/SITL fault injecti
 
 ## Current field tests
 
-20 tests. SI-10 always counts as passed.
+21 tests. SI-10 always counts as passed.
 
 | Order | ID | Test |
 | --- | --- | --- |
 | Mechanical | SI-10 | SkyHive serial number |
+| | PKG-01 | Package completeness |
 | | SI-13 | Emergency buttons disengaged |
 | Power | GEN-01 | Starting the ReGen (first) |
 | | COM-02 | GCS laptop on the hive LAN |
@@ -93,7 +94,7 @@ Not in this subset (leave them on the engineering plan): HITL/SITL fault injecti
 1. Sign in with a `@tective.nl` account.
 2. Start a new SkyHive and enter serial, hive IP, site, crew and software.
 3. Complete the briefing before the first flight.
-4. Walk tests in order. **SI-10 SkyHive serial number** is always counted as passed (no Pass/Fail pad) so a complete run can close **20/20**. Enter the serial on that page or on the unit record. Then **emergency buttons disengaged**. Visual inspection is not a separate test. **Power and startup** starts with **GEN-01 Starting the ReGen**: cables from the trailer frame into Genset 48V–56V (firm — a loose connector can short) and Genset (R) Ethernet, then the ReGen page at the genset IP (Skyfence-004 is `http://10.0.2.34/`). Set 56 V / 60 A, Primer, then Auto start. SkyCommand does not start the generator. Turn it off with Auto start before every deploy, swap or store. Then GCS laptop on the hive LAN (10.0.1.1 / 255.255.0.0), SkyCommand and vehicle IDs, then **Open hive UI**. Cold startup and Connectivity are not separate tests — Power on lives on Open hive UI. On **GCS laptop on the hive LAN**, choose the hive debian (for example `hive_0.1.0-b4+26ccd98_amd64.deb`) in **Update hive software**, enter the tective password, and tap **Install on hive**. The app copies the file and runs `apt install` — no terminal. Do this from the GCS laptop on the hive LAN (`npm run dev`); the live website cannot SSH to the hive. On Open hive UI, pick the hive from the **Hive IP directory** (Networking Convention Overview: IBB / Skyfence / Agri Boardcom addresses) then Power on, Arm and Calibrate. Lift, carousel and hatch wait until every hive part is green: **PHY-04 Doors and hatches** first, then lift, then carousel. **Each of the five drones** starts with **DRN-01 Propeller orientation**: the page shows the four-motor picture (red triangle is the front). Motors 1 and 2 take an R prop (counter-clockwise); motors 3 and 4 take an L prop (clockwise). Ground tests can run first; airborne tests warn until briefing is ticked.
+4. Walk tests in order. **SI-10 SkyHive serial number** is always counted as passed (no Pass/Fail pad) so a complete run can close **21/21**. Enter the serial on that page or on the unit record. Then **PKG-01 Package completeness**: every supplied box, all required cables, power supplies and other peripherals. A missing required accessory fails the test. Then **emergency buttons disengaged**. Visual inspection is not a separate test. **Power and startup** starts with **GEN-01 Starting the ReGen**: cables from the trailer frame into Genset 48V–56V (firm — a loose connector can short) and Genset (R) Ethernet, then the ReGen page at the genset IP (Skyfence-004 is `http://10.0.2.34/`). Set 56 V / 60 A, Primer, then Auto start. SkyCommand does not start the generator. Turn it off with Auto start before every deploy, swap or store. Then GCS laptop on the hive LAN (10.0.1.1 / 255.255.0.0), SkyCommand and vehicle IDs, then **Open hive UI**. Cold startup and Connectivity are not separate tests — Power on lives on Open hive UI. On **GCS laptop on the hive LAN**, choose the hive debian (for example `hive_0.1.0-b4+26ccd98_amd64.deb`) in **Update hive software**, enter the tective password, and tap **Install on hive**. The app copies the file and runs `apt install` — no terminal. Do this from the GCS laptop on the hive LAN (`npm run dev`); the live website cannot SSH to the hive. On Open hive UI, pick the hive from the **Hive IP directory** (Networking Convention Overview: IBB / Skyfence / Agri Boardcom addresses) then Power on, Arm and Calibrate. Lift, carousel and hatch wait until every hive part is green: **PHY-04 Doors and hatches** first, then lift, then carousel. **Each of the five drones** starts with **DRN-01 Propeller orientation**: the page shows the four-motor picture (red triangle is the front). Motors 1 and 2 take an R prop (counter-clockwise); motors 3 and 4 take an L prop (clockwise). Ground tests can run first; airborne tests warn until briefing is ticked.
 5. On each test page you can **Edit** Why this test, What you do, Expected procedure, and Expected result. SI-10 has no Expected procedure or Expected result blocks. Those edits stay on this app.
 6. On each test page, **Take photo** opens this device’s camera (iPad, phone, or a computer with a webcam) and stores the picture on that test. **Upload photo** still picks a picture from the library. **Export PDF** prints those pictures on the report, grouped under each test. The on-screen printable report shows them too.
 7. Sign off, export JSON, and **Export PDF** to save the field report as a file on this computer (it does not open the print dialog). Every save also writes the report to the **Tective archive**, so another signed-in Tective computer sees the same unit list. **Accepted** is locked until every mandatory test is closed — see **Final acceptance** below.
@@ -102,7 +103,7 @@ N/A still needs an engineering reason in the notes. Do not fly a blocked or fail
 
 ## Final acceptance
 
-The app will not let anyone mark a unit **Accepted** while a mandatory test is failed, blocked, or still open. All **20** field tests in this subset are mandatory.
+The app will not let anyone mark a unit **Accepted** while a mandatory test is failed, blocked, or still open. All **21** field tests in this subset are mandatory.
 
 | Result | Can the unit be accepted? |
 | --- | --- |

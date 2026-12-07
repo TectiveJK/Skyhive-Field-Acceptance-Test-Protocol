@@ -11,7 +11,7 @@ export const CATEGORIES: CategoryDef[] = [
   {
     id: "phy",
     title: "Mechanical inspection",
-    summary: "Serial and e-stop, before power and the hive UI.",
+    summary: "Serial, package completeness, and e-stop, before power and the hive UI.",
   },
   {
     id: "pwr",
@@ -74,6 +74,31 @@ export const TESTS: TestDef[] = [
     phase: "ground",
     coverage: "hive",
     duration: "2 min",
+  },
+  {
+    id: "PKG-01",
+    categoryId: "phy",
+    category: "Mechanical inspection",
+    title: "Package completeness",
+    why: "A hive that works on site is still not ready to sell if the delivered package is missing cables, power supplies or other required accessories.",
+    description:
+      "Check that the delivered package contains every required peripheral. Open the supplied boxes and confirm cables, power supplies and the other listed accessories are present and undamaged.",
+    operatorDoes: [
+      "Use the packing list for this SkyHive. Work through every supplied box.",
+      "Confirm all required cables are present.",
+      "Confirm all required power supplies are present.",
+      "Confirm the other peripherals stored in the boxes match the packing list.",
+      "Photograph any missing or damaged item and write it in Evidence. A missing required accessory is a fail.",
+    ],
+    procedure: [
+      "Packing list in hand. Every supplied box opened.",
+      "Cables, power supplies and other listed peripherals present and undamaged.",
+    ],
+    expectedResult:
+      "The delivered package contains all required peripherals. Nothing needed to operate or install the hive is missing from the boxes.",
+    phase: "ground",
+    coverage: "hive",
+    duration: "10–20 min",
   },
   {
     id: "SI-13",

@@ -399,7 +399,7 @@ function HomeScreen({
         <aside className="mt-8 rounded-3xl bg-navy/5 p-5 text-sm leading-relaxed text-navy/80">
           <p className="font-semibold text-navy">What this subset covers</p>
           <p className="mt-2">
-            The full Tective protocol has 63 scenarios. This app keeps the tests that prove a new hive is fit to sell: mechanics, starting the ReGen, power, propeller orientation on each drone, flights, battery swap, a corridor and a viewpoint job, and close-out.
+            The full Tective protocol has 63 scenarios. This app keeps the tests that prove a new hive is fit to sell: mechanics, package completeness, starting the ReGen, power, propeller orientation on each drone, flights, battery swap, a corridor and a viewpoint job, and close-out.
           </p>
           <p className="mt-2">
             It does not include HITL/SITL fault injection, GNSS-denied, or advanced in-flight command modes. Those stay on the engineering plan.
