@@ -1,6 +1,6 @@
 import { jsPDF } from "jspdf"
 import autoTable from "jspdf-autotable"
-import { progress } from "./session"
+import { applyAcceptanceGate, canAccept, progress } from "./session"
 import { TESTS } from "./tests"
 import type { Session } from "./types"
 
@@ -46,7 +46,8 @@ function savePdfFile(blob: Blob, name: string) {
   window.setTimeout(() => URL.revokeObjectURL(url), 1_000)
 }
 
-export async function exportReportPdf(session: Session) {
+export async function exportReportPdf(raw: Session) {
+  const session = applyAcceptanceGate(raw)
   const doc = new jsPDF({ unit: "mm", format: "a4", orientation: "portrait" })
   const pageWidth = doc.internal.pageSize.getWidth()
   const stats = progress(session)
@@ -85,7 +86,14 @@ export async function exportReportPdf(session: Session) {
     y
   )
   y += 6
-  doc.text(`Disposition: ${session.signoff.disposition ?? "not set"}`, MARGIN, y)
+  const disposition = session.signoff.disposition ?? "not set"
+  doc.text(
+    canAccept(session)
+      ? `Disposition: ${disposition}`
+      : `Disposition: ${disposition}  ·  final acceptance blocked`,
+    MARGIN,
+    y
+  )
   y += 8
 
   doc.setFontSize(10)

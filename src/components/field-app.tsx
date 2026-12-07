@@ -27,8 +27,11 @@ import { DroneResultRow, PositionGrid } from "@/components/position-grid"
 import { ResultPad } from "@/components/result-pad"
 import { StatusChip } from "@/components/status-chip"
 import {
+  acceptanceBlockers,
+  applyAcceptanceGate,
   batteryCoverage,
   briefingComplete,
+  canAccept,
   createSession,
   progress,
   sellReady,
@@ -104,7 +107,9 @@ export function FieldApp({ operator }: { operator: Operator }) {
   const session = sessions.find((item) => item.id === activeId) ?? null
 
   function persist(nextSession: Session): boolean {
-    const updated = touch({ ...nextSession, savedBy: operator.email })
+    const updated = applyAcceptanceGate(
+      touch({ ...nextSession, savedBy: operator.email })
+    )
     const next = upsertSession(sessions, updated)
     const saved = saveSessions(next)
     if (!saved.ok) {
@@ -332,6 +337,17 @@ function HomeScreen({
           <ul className="mt-4 space-y-3">
             {sessions.map((item) => {
               const stats = progress(item)
+              const ready = sellReady(item)
+              const disposition =
+                item.signoff.disposition === "accepted"
+                  ? "Accepted"
+                  : item.signoff.disposition === "rejected"
+                    ? "Rejected"
+                    : item.signoff.disposition === "pending"
+                      ? "Pending retest"
+                      : ready.ready
+                        ? "Ready to accept"
+                        : "Not accepted"
               return (
                 <li key={item.id}>
                   <div className="flex items-stretch overflow-hidden rounded-3xl bg-white shadow-sm ring-1 ring-navy/10">
@@ -348,6 +364,9 @@ function HomeScreen({
                         <span>{item.location || "No location"}</span>
                         <span>
                           {stats.done}/{stats.total} tests · {stats.passed} pass
+                        </span>
+                        <span className={ready.ready ? "text-navy" : "text-fail"}>
+                          {disposition}
                         </span>
                         {item.savedBy ? <span>Saved by {item.savedBy}</span> : null}
                       </span>
@@ -1237,9 +1256,17 @@ function SignoffScreen({
   const batteries = batteryCoverage(session)
   const ready = sellReady(session)
   const sign = session.signoff
+  const blockers = acceptanceBlockers(session)
+  const acceptAllowed = canAccept(session)
 
   function toggle(key: keyof typeof sign, value: boolean) {
+    if (key === "allMandatory" && value && !acceptAllowed) return
     onChange({ ...session, signoff: { ...sign, [key]: value } })
+  }
+
+  function setDisposition(disposition: NonNullable<typeof sign.disposition>) {
+    if (disposition === "accepted" && !acceptAllowed) return
+    onChange({ ...session, signoff: { ...sign, disposition } })
   }
 
   return (
@@ -1253,12 +1280,43 @@ function SignoffScreen({
             ? "This record is complete"
             : ready.failed
               ? "Failed tests — not ready for sale"
-              : "Still open"}
+              : ready.blocked
+                ? "Blocked tests — not ready for sale"
+                : "Still open — not ready for sale"}
         </p>
         <p className="mt-2 text-sm text-white/70">
           {stats.passed} pass · {stats.failed} fail · {stats.blocked} blocked · {stats.na} N/A · {stats.remaining} open
         </p>
+        {!acceptAllowed ? (
+          <p className="mt-3 text-sm text-blocked-soft">
+            Final acceptance is locked until every mandatory test is a Pass or an
+            N/A with an engineering reason. Fail, blocked, and open tests cannot
+            be accepted.
+          </p>
+        ) : null}
       </section>
+
+      {!acceptAllowed ? (
+        <section className="rounded-3xl border border-fail/30 bg-fail-soft p-5">
+          <h2 className="font-heading text-lg font-semibold text-fail">
+            Acceptance blocked
+          </h2>
+          <p className="mt-1 text-sm text-navy/80">
+            Close or pass these mandatory items before anyone can mark the unit
+            accepted.
+          </p>
+          <ul className="mt-3 list-disc space-y-1 pl-5 text-sm text-navy">
+            {blockers.slice(0, 8).map((item, index) => (
+              <li key={`${item.testId ?? "general"}-${index}`}>{item.reason}</li>
+            ))}
+          </ul>
+          {blockers.length > 8 ? (
+            <p className="mt-2 text-sm text-navy/70">
+              And {blockers.length - 8} more.
+            </p>
+          ) : null}
+        </section>
+      ) : null}
 
       <section className="grid grid-cols-2 gap-3">
         <Stat label="Lift slots passed" value={`${batteries.liftsPass}/5`} />
@@ -1270,7 +1328,7 @@ function SignoffScreen({
           Release review
         </h2>
         {[
-          ["allMandatory", "All mandatory tests passed or formally dispositioned"],
+          ["allMandatory", "All mandatory tests passed or N/A with an engineering reason"],
           ["allAssets", "All five drones and fifteen batteries verified"],
           ["safetyReviewed", "Safety evidence reviewed; no unresolved critical or major defects"],
           ["logsRecorded", "Flight logs, serials and software versions recorded"],
@@ -1280,6 +1338,7 @@ function SignoffScreen({
             <Checkbox
               className="mt-0.5 size-6"
               checked={Boolean(sign[key as keyof typeof sign])}
+              disabled={key === "allMandatory" && !acceptAllowed}
               onCheckedChange={(value) =>
                 toggle(key as "allMandatory", value === true)
               }
@@ -1305,13 +1364,24 @@ function SignoffScreen({
               key={disposition}
               variant={sign.disposition === disposition ? "default" : "outline"}
               className="h-12 rounded-xl capitalize"
-              onClick={() =>
-                onChange({ ...session, signoff: { ...sign, disposition } })
+              disabled={disposition === "accepted" && !acceptAllowed}
+              title={
+                disposition === "accepted" && !acceptAllowed
+                  ? "Cannot accept while a mandatory test is failed, blocked, or still open"
+                  : undefined
               }
+              onClick={() => setDisposition(disposition)}
             >
               {disposition === "pending" ? "Pending retest" : disposition}
             </Button>
           ))}
+          {!acceptAllowed ? (
+            <p className="col-span-full text-sm text-fail">
+              Accepted is unavailable until every mandatory test is a Pass or an
+              N/A with notes. Use Rejected or Pending retest if the unit cannot
+              ship.
+            </p>
+          ) : null}
         </div>
         <div className="grid gap-3 sm:grid-cols-2">
           <Field label="Field test engineer">

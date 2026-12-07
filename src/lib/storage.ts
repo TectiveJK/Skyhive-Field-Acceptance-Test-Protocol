@@ -1,4 +1,4 @@
-import { normalizeSession } from "./session"
+import { applyAcceptanceGate, normalizeSession } from "./session"
 import type { Session } from "./types"
 
 const KEY = "skyhive-fat-sessions-v1"
@@ -20,7 +20,8 @@ export function saveSessions(
   sessions: Session[]
 ): { ok: true } | { ok: false; reason: string } {
   try {
-    window.localStorage.setItem(KEY, JSON.stringify(sessions))
+    const gated = sessions.map(applyAcceptanceGate)
+    window.localStorage.setItem(KEY, JSON.stringify(gated))
     return { ok: true }
   } catch {
     return {
@@ -44,14 +45,15 @@ export function upsertSession(sessions: Session[], session: Session): Session[] 
 }
 
 export function exportSession(session: Session) {
-  const blob = new Blob([JSON.stringify(session, null, 2)], {
+  const gated = applyAcceptanceGate(session)
+  const blob = new Blob([JSON.stringify(gated, null, 2)], {
     type: "application/json",
   })
   const url = URL.createObjectURL(blob)
   const anchor = document.createElement("a")
-  const serial = session.hiveSerial.trim() || "unserialised"
+  const serial = gated.hiveSerial.trim() || "unserialised"
   anchor.href = url
-  anchor.download = `skyhive-fat-${serial}-${session.testDate}.json`
+  anchor.download = `skyhive-fat-${serial}-${gated.testDate}.json`
   anchor.click()
   URL.revokeObjectURL(url)
 }

@@ -1,0 +1,111 @@
+import {
+  acceptanceBlockers,
+  applyAcceptanceGate,
+  canAccept,
+  createSession,
+} from "../src/lib/session"
+import { DRONE_TESTS, TESTS } from "../src/lib/tests"
+import type { ResultStatus, Session } from "../src/lib/types"
+
+function passAll(session: Session): Session {
+  const now = new Date().toISOString()
+  const tests = { ...session.tests }
+  for (const test of TESTS) {
+    tests[test.id] = {
+      ...tests[test.id],
+      status: "pass",
+      notes: "",
+      completedAt: now,
+    }
+  }
+  return {
+    ...session,
+    tests,
+    drones: session.drones.map((drone) => ({
+      ...drone,
+      serial: drone.serial || drone.id,
+      results: Object.fromEntries(DRONE_TESTS.map((id) => [id, "pass" as ResultStatus])),
+    })),
+    liftPositions: session.liftPositions.map((slot) => ({ ...slot, result: "pass" })),
+    carouselPositions: session.carouselPositions.map((slot) => ({
+      ...slot,
+      result: "pass",
+    })),
+  }
+}
+
+function setTest(session: Session, testId: string, status: ResultStatus, notes = "") {
+  return {
+    ...session,
+    tests: {
+      ...session.tests,
+      [testId]: {
+        ...session.tests[testId],
+        status,
+        notes,
+        completedAt: new Date().toISOString(),
+      },
+    },
+  }
+}
+
+function assert(condition: unknown, message: string) {
+  if (!condition) throw new Error(message)
+}
+
+const fresh = createSession()
+assert(!canAccept(fresh), "new session must not be acceptable")
+assert(
+  acceptanceBlockers(fresh).some((item) => item.reason.includes("has not been completed")),
+  "open tests must block acceptance"
+)
+
+const failed = setTest(passAll(fresh), "PHY-01", "fail")
+assert(!canAccept(failed), "failed mandatory test must block acceptance")
+assert(
+  acceptanceBlockers(failed).some((item) => item.testId === "PHY-01" && item.reason.includes("failed")),
+  "failed test must be listed"
+)
+
+const blocked = setTest(passAll(fresh), "COM-01", "blocked")
+assert(!canAccept(blocked), "blocked mandatory test must block acceptance")
+
+const naBare = setTest(passAll(fresh), "MSN-04", "na")
+assert(!canAccept(naBare), "N/A without notes must block acceptance")
+
+const naNoted = setTest(passAll(fresh), "MSN-04", "na", "Not flown — weather limit")
+assert(canAccept(naNoted), "N/A with an engineering reason must be allowed")
+
+const complete = passAll(fresh)
+assert(canAccept(complete), "all-pass record must be acceptable")
+
+const forged = applyAcceptanceGate({
+  ...failed,
+  signoff: { ...failed.signoff, allMandatory: true, disposition: "accepted" },
+})
+assert(forged.signoff.disposition !== "accepted", "gate must clear forged Accepted")
+assert(forged.signoff.allMandatory === false, "gate must clear allMandatory")
+
+const rejected = applyAcceptanceGate({
+  ...failed,
+  signoff: { ...failed.signoff, disposition: "rejected" },
+})
+assert(rejected.signoff.disposition === "rejected", "Rejected must remain available")
+
+const pending = applyAcceptanceGate({
+  ...blocked,
+  signoff: { ...blocked.signoff, disposition: "pending" },
+})
+assert(pending.signoff.disposition === "pending", "Pending retest must remain available")
+
+const dronesOpen = passAll(fresh)
+dronesOpen.drones[0].results[DRONE_TESTS[0]] = null
+assert(!canAccept(dronesOpen), "incomplete five-drone coverage must block acceptance")
+
+const liftsOpen = {
+  ...passAll(fresh),
+  liftPositions: fresh.liftPositions.map((slot) => ({ ...slot, result: null })),
+}
+assert(!canAccept(liftsOpen), "incomplete lift positions must block PHY-02 pass")
+
+console.log("acceptance gate: all checks passed")

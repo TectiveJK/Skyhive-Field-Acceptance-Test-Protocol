@@ -177,6 +177,93 @@ export function batteryCoverage(session: Session) {
   }
 }
 
+export interface AcceptanceBlocker {
+  testId: string | null
+  reason: string
+}
+
+export function acceptanceBlockers(session: Session): AcceptanceBlocker[] {
+  const blockers: AcceptanceBlocker[] = []
+  const drones = droneCoverage(session)
+  const batteries = batteryCoverage(session)
+
+  for (const test of TESTS) {
+    const result = session.tests[test.id]
+    const status = result?.status ?? null
+    if (status === null) {
+      blockers.push({
+        testId: test.id,
+        reason: `${test.id} · ${test.title} has not been completed`,
+      })
+      continue
+    }
+    if (status === "fail") {
+      blockers.push({
+        testId: test.id,
+        reason: `${test.id} · ${test.title} failed`,
+      })
+      continue
+    }
+    if (status === "blocked") {
+      blockers.push({
+        testId: test.id,
+        reason: `${test.id} · ${test.title} is blocked`,
+      })
+      continue
+    }
+    if (status === "na" && !result?.notes.trim()) {
+      blockers.push({
+        testId: test.id,
+        reason: `${test.id} · ${test.title} is N/A without an engineering reason`,
+      })
+    }
+  }
+
+  for (const row of drones.perTest) {
+    const status = session.tests[row.testId]?.status ?? null
+    if (status !== "pass") continue
+    if (!row.allPass) {
+      const test = TESTS.find((item) => item.id === row.testId)
+      blockers.push({
+        testId: row.testId,
+        reason: `${row.testId} · ${test?.title ?? "drone test"} is not complete for all five drones`,
+      })
+    }
+  }
+
+  if ((session.tests["PHY-02"]?.status ?? null) === "pass" && !batteries.allLifts) {
+    blockers.push({
+      testId: "PHY-02",
+      reason: "PHY-02 · Lift mechanism is not passed at all five positions",
+    })
+  }
+  if ((session.tests["PHY-03"]?.status ?? null) === "pass" && !batteries.allCarousel) {
+    blockers.push({
+      testId: "PHY-03",
+      reason: "PHY-03 · Carousel is not passed at all fifteen positions",
+    })
+  }
+
+  return blockers
+}
+
+export function canAccept(session: Session): boolean {
+  return acceptanceBlockers(session).length === 0
+}
+
+export function applyAcceptanceGate(session: Session): Session {
+  if (canAccept(session)) return session
+  return {
+    ...session,
+    signoff: {
+      ...session.signoff,
+      allMandatory: false,
+      disposition:
+        session.signoff.disposition === "accepted" ? null : session.signoff.disposition,
+    },
+  }
+}
+
 export function sellReady(session: Session) {
   const stats = progress(session)
   const drones = droneCoverage(session)
@@ -189,13 +276,14 @@ export function sellReady(session: Session) {
     batteries.allLifts &&
     batteries.allCarousel
   const allPass = stats.passed + stats.na === stats.total && stats.total > 0
+  const accept = canAccept(session)
   return {
     failed,
     blocked,
     remaining,
     assets,
     allPass,
-    ready: allPass && assets && !failed && !blocked,
+    ready: accept,
   }
 }
 
@@ -231,7 +319,7 @@ export function normalizeSession(session: Session): Session {
     status: "pass",
     completedAt: tests["SI-10"]?.completedAt ?? new Date().toISOString(),
   }
-  return {
+  return applyAcceptanceGate({
     ...session,
     hiveIp: session.hiveIp ?? "",
     hiveHost: session.hiveHost ?? "",
@@ -240,7 +328,7 @@ export function normalizeSession(session: Session): Session {
     hiveUi: { ...emptyHiveUi(), ...session.hiveUi },
     savedBy: session.savedBy ?? "",
     tests,
-  }
+  })
 }
 
 export function isReportId(id: string): boolean {
