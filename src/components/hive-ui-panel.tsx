@@ -220,6 +220,12 @@ export function HiveUiPanel({
         <div className="mt-4 grid gap-3">
           <MechButton
             disabled={!ui.calibrated}
+            title="Doors and hatches"
+            detail="Doors and hatches, including the battery hatch"
+            onClick={() => onOpenTest("PHY-04")}
+          />
+          <MechButton
+            disabled={!ui.calibrated}
             title="Lift"
             detail="One storage lift through five drone slots"
             onClick={() => onOpenTest("PHY-02")}
@@ -229,12 +235,6 @@ export function HiveUiPanel({
             title="Carousel"
             detail="Fifteen battery positions"
             onClick={() => onOpenTest("PHY-03")}
-          />
-          <MechButton
-            disabled={!ui.calibrated}
-            title="Battery hatch"
-            detail="Doors and hatches, including the battery hatch"
-            onClick={() => onOpenTest("PHY-04")}
           />
         </div>
       </div>

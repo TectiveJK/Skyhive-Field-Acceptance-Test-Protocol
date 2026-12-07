@@ -22,7 +22,7 @@ export const CATEGORIES: CategoryDef[] = [
   {
     id: "mot",
     title: "Lift, carousel and hatch",
-    summary: "After the hive is up, prove the storage lift, carousel and hatches.",
+    summary: "After the hive is up, prove doors and hatches, then the storage lift and carousel.",
   },
   {
     id: "drn",
@@ -230,6 +230,30 @@ export const TESTS: TestDef[] = [
     duration: "10–15 min",
   },
   {
+    id: "PHY-04",
+    categoryId: "mot",
+    category: "Lift, carousel and hatch",
+    title: "Doors and hatches",
+    why: "A door that does not close or report position will block deployment or leave the hive open in weather.",
+    description:
+      "Cycle every door and hatch several times. Confirm motion, closed/open feedback and interlocks.",
+    operatorDoes: [
+      "Identify every powered door and hatch on this unit.",
+      "Command open and close at least three times each.",
+      "Confirm the on-screen state matches what you see, and that a door cannot be commanded while an interlock forbids it.",
+    ],
+    procedure: [
+      "Open. Confirm end-stop and ‘open’ feedback.",
+      "Close. Confirm seal/latch and ‘closed’ feedback.",
+      "Repeat the cycle three times. Attempt a conflicting command only if the interlock is designed to reject it on the ground.",
+    ],
+    expectedResult:
+      "Every door and hatch opens and closes repeatedly, reports the correct state, and respects interlocks.",
+    phase: "ground",
+    coverage: "hive",
+    duration: "10 min",
+  },
+  {
     id: "PHY-02",
     categoryId: "mot",
     category: "Lift, carousel and hatch",
@@ -278,30 +302,6 @@ export const TESTS: TestDef[] = [
     phase: "ground",
     coverage: "carousel",
     duration: "25 min",
-  },
-  {
-    id: "PHY-04",
-    categoryId: "mot",
-    category: "Lift, carousel and hatch",
-    title: "Doors and hatches",
-    why: "A door that does not close or report position will block deployment or leave the hive open in weather.",
-    description:
-      "Cycle every door and hatch several times. Confirm motion, closed/open feedback and interlocks.",
-    operatorDoes: [
-      "Identify every powered door and hatch on this unit.",
-      "Command open and close at least three times each.",
-      "Confirm the on-screen state matches what you see, and that a door cannot be commanded while an interlock forbids it.",
-    ],
-    procedure: [
-      "Open. Confirm end-stop and ‘open’ feedback.",
-      "Close. Confirm seal/latch and ‘closed’ feedback.",
-      "Repeat the cycle three times. Attempt a conflicting command only if the interlock is designed to reject it on the ground.",
-    ],
-    expectedResult:
-      "Every door and hatch opens and closes repeatedly, reports the correct state, and respects interlocks.",
-    phase: "ground",
-    coverage: "hive",
-    duration: "10 min",
   },
   {
     id: "DRN-03",

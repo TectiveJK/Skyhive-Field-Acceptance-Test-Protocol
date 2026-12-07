@@ -52,7 +52,7 @@ This is the field subset of Tective’s Production & Field Acceptance Test Proto
 | --- | --- |
 | Mechanical | SkyHive serial first; visual inspection; emergency buttons disengaged |
 | Power | GCS laptop on hive LAN, SkyCommand vehicle IDs, Connectivity (hive debian update, then hive / five-drone links), then Open hive UI (power on, arm, calibrate) |
-| Lift, carousel and hatch | Storage lift, fifteen carousel positions, doors and battery hatch |
+| Lift, carousel and hatch | Doors and hatches first, then storage lift and fifteen carousel positions |
 | Each drone | Deploy, short flight, camera, store |
 | Batteries | Auto-swap and low-pack no-go |
 | Missions | Corridor, viewpoint, return-to-hive, cancel during take-off, and communication-loss failsafe |
