@@ -60,14 +60,46 @@ This is the field subset of Tective’s Production & Field Acceptance Test Proto
 | Ground safety | Emergency stop and recovery |
 | Close-out | Full fleet cycle and final inspection |
 
-Not in this subset (leave them on the engineering plan): HITL/SITL fault injection, GNSS-denied, and advanced in-flight command modes.
+Not in this subset (leave them on the engineering plan): HITL/SITL fault injection, GNSS-denied, and advanced in-flight command modes. These field tests were also dropped from the app because they duplicate later work or are not a separate sign-off: **PWR-01 Cold startup** (power on is on Open hive UI), **SI-11 Top surface cleanliness**, **SI-12 Drone gripper arms**, and **LND-03 Landing alignment for storage and swap**.
+
+## Current field tests
+
+25 tests. SI-10 always counts as passed.
+
+| Order | ID | Test |
+| --- | --- | --- |
+| Mechanical | SI-10 | SkyHive serial number |
+| | PHY-01 | Visual inspection |
+| | SI-13 | Emergency buttons disengaged |
+| Power | COM-02 | GCS laptop on the hive LAN |
+| | COM-03 | SkyCommand and vehicle IDs |
+| | COM-01 | Connectivity |
+| | PHY-UI | Open hive UI |
+| Lift, carousel and hatch | PHY-04 | Doors and hatches (first) |
+| | PHY-02 | Lift mechanism — five positions |
+| | PHY-03 | Battery carousel — fifteen positions |
+| Each drone | DRN-03 | Automated deployment |
+| | DRN-04 | Basic flight stability |
+| | DRN-05 | Camera and gimbal |
+| | DRN-06 | Automated landing and storage |
+| Batteries | BAT-02 | Automated battery replacement |
+| | BAT-05 | Insufficient battery — no take-off |
+| Missions | MSN-01 | Corridor mission, hive to hive |
+| | MSN-02 | Viewpoint mission, hive to hive |
+| | MSN-06 | Return to hive during a mission |
+| | MSN-03 | Mission cancellation during take-off |
+| | MSN-04 | Communication loss during autonomous mission |
+| Fleet | FLT-01 | Sequential deployment of all five |
+| Ground safety | SAF-07 | Emergency stop and mechanical recovery |
+| Close-out | REL-03 | Full fleet operational cycle |
+| | REL-04 | Final health inspection |
 
 ## Field use
 
 1. Sign in with a `@tective.nl` account.
 2. Start a new SkyHive and enter serial, hive IP, site, crew and software.
 3. Complete the briefing before the first flight.
-4. Walk tests in order. **SI-10 SkyHive serial number** is always counted as passed (no Pass/Fail pad) so a complete run can close **25/25**. Enter the serial on that page or on the unit record. Then visual inspection and **emergency buttons disengaged**. Top surface cleanliness and drone gripper arms are not separate tests. **Power and startup** comes next: GCS laptop on the hive LAN (10.0.1.1 / 255.255.0.0), SkyCommand and vehicle IDs, **Connectivity**, then **Open hive UI**. Cold startup is not a separate test — Power on lives on Open hive UI. On Connectivity, choose the hive debian (for example `hive_0.1.0-b4+26ccd98_amd64.deb`) in **Update hive software**, enter the tective password, and tap **Install on hive**. The app copies the file and runs `apt install` — no terminal. Do this from the GCS laptop on the hive LAN (`npm run dev`); the live website cannot SSH to the hive. On Open hive UI, pick the hive from the **Hive IP directory** (Networking Convention Overview: IBB / Skyfence / Agri Boardcom addresses) then Power on, Arm and Calibrate. Lift, carousel and hatch wait until every hive part is green. Ground tests can run first; airborne tests warn until briefing is ticked.
+4. Walk tests in order. **SI-10 SkyHive serial number** is always counted as passed (no Pass/Fail pad) so a complete run can close **25/25**. Enter the serial on that page or on the unit record. Then visual inspection and **emergency buttons disengaged**. Top surface cleanliness and drone gripper arms are not separate tests. **Power and startup** comes next: GCS laptop on the hive LAN (10.0.1.1 / 255.255.0.0), SkyCommand and vehicle IDs, **Connectivity**, then **Open hive UI**. Cold startup is not a separate test — Power on lives on Open hive UI. On Connectivity, choose the hive debian (for example `hive_0.1.0-b4+26ccd98_amd64.deb`) in **Update hive software**, enter the tective password, and tap **Install on hive**. The app copies the file and runs `apt install` — no terminal. Do this from the GCS laptop on the hive LAN (`npm run dev`); the live website cannot SSH to the hive. On Open hive UI, pick the hive from the **Hive IP directory** (Networking Convention Overview: IBB / Skyfence / Agri Boardcom addresses) then Power on, Arm and Calibrate. Lift, carousel and hatch wait until every hive part is green: **PHY-04 Doors and hatches** first, then lift, then carousel. **LND-03 Landing alignment** is not a separate test. Ground tests can run first; airborne tests warn until briefing is ticked.
 5. On each test page you can **Edit** Why this test, What you do, Expected procedure, and Expected result. SI-10 and PHY-01 have no Expected procedure or Expected result blocks. Those edits stay on this app.
 6. On each test page, **Take photo** opens this device’s camera (iPad, phone, or a computer with a webcam) and stores the picture on that test. **Upload photo** still picks a picture from the library. **Export PDF** prints those pictures on the report, grouped under each test. The on-screen printable report shows them too.
 7. Sign off, export JSON, and **Export PDF** to save the field report as a file on this computer (it does not open the print dialog). Every save also writes the report to the **Tective archive**, so another signed-in Tective computer sees the same unit list. **Accepted** is locked until every mandatory test is closed — see **Final acceptance** below.
