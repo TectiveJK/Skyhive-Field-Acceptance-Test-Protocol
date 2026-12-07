@@ -1526,6 +1526,12 @@ function ReportScreen({
           <span>
             {session.hiveUi?.calibrated ? "Calibrated · all green" : "Not calibrated"}
           </span>
+          <span>
+            {session.regenSupply?.hivePoweredDirect &&
+            session.regenSupply?.gensetChargedNoDiesel
+              ? "ReGen supply: hive power + genset charge (no diesel)"
+              : "ReGen supply checks incomplete"}
+          </span>
         </p>
         <p className="mt-4 text-sm">
           {stats.passed} pass · {stats.failed} fail · {stats.blocked} blocked · {stats.na} N/A · {stats.remaining} open

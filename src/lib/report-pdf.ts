@@ -184,6 +184,9 @@ export function buildReportPdf(raw: Session) {
     `Hive IP: ${session.hiveIp || "—"}`,
     `ReGen IP: ${session.regenIp || "—"}`,
     session.hiveUi?.calibrated ? "Calibrated · all green" : "Not calibrated",
+    session.regenSupply?.hivePoweredDirect && session.regenSupply?.gensetChargedNoDiesel
+      ? "ReGen supply: hive power + genset charge (no diesel)"
+      : "ReGen supply checks incomplete",
   ].join("   ·   ")
   const metaLines = doc.splitTextToSize(meta, pageWidth - MARGIN * 2)
   doc.text(metaLines, MARGIN, y)

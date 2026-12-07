@@ -7,6 +7,19 @@ import {
 import { DRONE_TESTS, TESTS } from "../src/lib/tests"
 import type { ResultStatus, Session } from "../src/lib/types"
 
+function withRegenSupplyProven(session: Session): Session {
+  const now = new Date().toISOString()
+  return {
+    ...session,
+    regenSupply: {
+      hivePoweredDirect: true,
+      gensetChargedNoDiesel: true,
+      hivePoweredDirectAt: now,
+      gensetChargedNoDieselAt: now,
+    },
+  }
+}
+
 function passAll(session: Session): Session {
   const now = new Date().toISOString()
   const tests = { ...session.tests }
@@ -18,7 +31,7 @@ function passAll(session: Session): Session {
       completedAt: now,
     }
   }
-  return {
+  return withRegenSupplyProven({
     ...session,
     tests,
     drones: session.drones.map((drone) => ({
@@ -31,7 +44,7 @@ function passAll(session: Session): Session {
       ...slot,
       result: "pass",
     })),
-  }
+  })
 }
 
 function setTest(session: Session, testId: string, status: ResultStatus, notes = "") {
@@ -90,6 +103,15 @@ assert(TESTS.some((test) => test.title === "Starting the ReGen"), "Starting the 
 assert(
   TESTS.some(
     (test) =>
+      test.id === "GEN-01" &&
+      /powers the Hive directly/i.test(test.operatorDoes.join(" ")) &&
+      /without diesel/i.test(test.operatorDoes.join(" "))
+  ),
+  "GEN-01 must include both trailer-supply functions"
+)
+assert(
+  TESTS.some(
+    (test) =>
       test.id === "DRN-05" &&
       /stabilization/i.test(
         `${test.description} ${test.operatorDoes.join(" ")} ${test.expectedResult}`
@@ -141,6 +163,17 @@ assert(canAccept(naNoted), "N/A with an engineering reason must be allowed")
 
 const complete = passAll(fresh)
 assert(canAccept(complete), "all-pass record must be acceptable")
+
+const dualMissing = {
+  ...passAll(fresh),
+  regenSupply: {
+    hivePoweredDirect: false,
+    gensetChargedNoDiesel: false,
+    hivePoweredDirectAt: null,
+    gensetChargedNoDieselAt: null,
+  },
+}
+assert(!canAccept(dualMissing), "GEN-01 pass without both supply functions must block acceptance")
 
 const forged = applyAcceptanceGate({
   ...failed,

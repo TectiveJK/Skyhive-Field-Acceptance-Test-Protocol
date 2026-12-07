@@ -19,6 +19,13 @@ export interface HiveUiState {
   calibratedAt: string | null
 }
 
+export interface RegenSupplyState {
+  hivePoweredDirect: boolean
+  gensetChargedNoDiesel: boolean
+  hivePoweredDirectAt: string | null
+  gensetChargedNoDieselAt: string | null
+}
+
 export interface TestDef {
   id: string
   categoryId: string
@@ -117,6 +124,7 @@ export interface Session {
   hiveDebPackage: string
   hiveDebUpdatedAt: string | null
   hiveUi: HiveUiState
+  regenSupply: RegenSupplyState
   testDate: string
   location: string
   engineer: string

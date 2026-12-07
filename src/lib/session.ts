@@ -1,4 +1,5 @@
 import { emptyHiveUi } from "./hive-ui"
+import { emptyRegenSupply, regenSupplyComplete } from "./regen-supply"
 import { DRONE_TESTS, TESTS } from "./tests"
 import type {
   BatterySlot,
@@ -87,6 +88,7 @@ export function createSession(): Session {
     hiveDebPackage: "",
     hiveDebUpdatedAt: null,
     hiveUi: emptyHiveUi(),
+    regenSupply: emptyRegenSupply(),
     testDate: now.toISOString().slice(0, 10),
     location: "",
     engineer: "",
@@ -245,6 +247,21 @@ export function acceptanceBlockers(session: Session): AcceptanceBlocker[] {
     })
   }
 
+  if ((session.tests["GEN-01"]?.status ?? null) === "pass" && !regenSupplyComplete(session.regenSupply)) {
+    if (!session.regenSupply?.hivePoweredDirect) {
+      blockers.push({
+        testId: "GEN-01",
+        reason: "GEN-01 · Trailer supply has not been proven to power the Hive directly",
+      })
+    }
+    if (!session.regenSupply?.gensetChargedNoDiesel) {
+      blockers.push({
+        testId: "GEN-01",
+        reason: "GEN-01 · Trailer supply has not been proven to charge the genset without diesel",
+      })
+    }
+  }
+
   return blockers
 }
 
@@ -328,6 +345,7 @@ export function normalizeSession(session: Session): Session {
     hiveDebPackage: session.hiveDebPackage ?? "",
     hiveDebUpdatedAt: session.hiveDebUpdatedAt ?? null,
     hiveUi: { ...emptyHiveUi(), ...session.hiveUi },
+    regenSupply: { ...emptyRegenSupply(), ...session.regenSupply },
     savedBy: session.savedBy ?? "",
     tests,
   })

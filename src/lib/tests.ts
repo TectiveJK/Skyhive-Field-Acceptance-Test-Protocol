@@ -17,7 +17,7 @@ export const CATEGORIES: CategoryDef[] = [
     id: "pwr",
     title: "Power and startup",
     summary:
-      "Start the ReGen first, then GCS laptop on the hive LAN, SkyCommand vehicle IDs, then Open hive UI (power on, arm, calibrate).",
+      "Start the ReGen first (hive power and genset charge without diesel), then GCS laptop on the hive LAN, SkyCommand vehicle IDs, then Open hive UI (power on, arm, calibrate).",
   },
   {
     id: "mot",
@@ -126,13 +126,15 @@ export const TESTS: TestDef[] = [
     categoryId: "pwr",
     category: "Power and startup",
     title: "Starting the ReGen",
-    why: "The hive runs from the ReGen. Loose power or Ethernet, or a generator that never starts, means the unit never comes up. SkyCommand does not start or stop the generator.",
+    why: "The hive runs from the trailer-mounted supply. That supply must power the hive directly and charge the genset without diesel. Loose cables, or a generator that never starts, means the unit never comes up.",
     description:
-      "Connect the ReGen power and Ethernet cables, open the ReGen page at this hive’s genset IP, set 56 V / 60 A, prime, then auto-start. Turn the generator off during deployments, swaps and stores.",
+      "Connect the ReGen power and Ethernet cables, prove both supply functions, then open the ReGen page at this hive’s genset IP, set 56 V / 60 A, prime, and auto-start. Turn the generator off during deployments, swaps and stores.",
     operatorDoes: [
       "Find the ReGen power and Ethernet cables on the side of the trailer frame. Connect them to the hive.",
       "Press the ReGen power cable firmly into Genset 48V–56V. A loose connector can short.",
       "Plug Ethernet into the connector marked Genset (R).",
+      "Prove function 1: the trailer-mounted supply powers the Hive directly. Tick it on this page.",
+      "Prove function 2: the same supply charges the genset without diesel running. Tick it on this page. Both functions are required.",
       "From the GCS laptop on the hive LAN, pick this hive in the ReGen directory and open the genset page (http://10.0.2.xxx/).",
       "Set voltage 56 V and current 60 A, then Set limits.",
       "Press Primer and listen for the pump from the main tank to the generator. The ECU should come up.",
@@ -143,15 +145,17 @@ export const TESTS: TestDef[] = [
     ],
     procedure: [
       "Power cable seated in Genset 48V–56V. Ethernet in Genset (R).",
+      "Trailer supply powers the Hive directly.",
+      "Trailer supply charges the genset with diesel off.",
       "ReGen page opens at the genset IP. SkyCommand does not control the generator.",
       "Limits 56 V / 60 A. Primer on (pump + ECU). Auto start starts the generator.",
       "Voltage and current look reasonable. Generator will be off during deploy, swap and store.",
     ],
     expectedResult:
-      "ReGen cables are seated. The ReGen page is reachable. The generator starts at 56 V / 60 A after primer then auto start, and it is turned off for deployments, swaps and stores.",
+      "Both supply functions are proven: the trailer-mounted supply powers the Hive directly and charges the genset without diesel. ReGen cables are seated, the page is reachable, the generator starts at 56 V / 60 A after primer then auto start, and it is turned off for deployments, swaps and stores.",
     phase: "ground",
     coverage: "hive",
-    duration: "10 min",
+    duration: "15–20 min",
   },
   {
     id: "COM-02",

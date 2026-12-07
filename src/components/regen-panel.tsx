@@ -1,7 +1,7 @@
 "use client"
 
 import { useEffect, useMemo, useState } from "react"
-import { ExternalLink } from "lucide-react"
+import { BatteryCharging, ExternalLink, PlugZap } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import {
@@ -15,6 +15,7 @@ import {
   type HiveFamily,
 } from "@/lib/hive-directory"
 import { hiveUiUrl } from "@/lib/hive-ui"
+import { emptyRegenSupply } from "@/lib/regen-supply"
 import type { Session } from "@/lib/types"
 
 export function RegenPanel({
@@ -27,6 +28,7 @@ export function RegenPanel({
   const suggested = suggestedHiveEntry(session.hiveSerial, session.hiveIp)
   const regenIp = session.regenIp.trim() || suggested?.genset || ""
   const url = hiveUiUrl(regenIp)
+  const supply = session.regenSupply ?? emptyRegenSupply()
   const [ipError, setIpError] = useState<string | null>(null)
 
   function patch(next: Partial<Session>) {
@@ -179,6 +181,82 @@ export function RegenPanel({
             preferred.
           </li>
         </ol>
+      </div>
+
+      <div className="rounded-3xl bg-white p-5 shadow-sm ring-1 ring-navy/10">
+        <h2 className="font-heading text-lg font-semibold text-navy">
+          Dual-function power supply
+        </h2>
+        <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
+          The trailer-mounted supply must do both. Tick each after you have proven
+          it. Acceptance will not close GEN-01 as a pass until both are done.
+        </p>
+        <div className="mt-4 grid gap-3 sm:grid-cols-2">
+          <button
+            type="button"
+            onClick={() =>
+              patch({
+                regenSupply: {
+                  ...supply,
+                  hivePoweredDirect: true,
+                  hivePoweredDirectAt:
+                    supply.hivePoweredDirectAt ?? new Date().toISOString(),
+                },
+              })
+            }
+            className={`flex min-h-20 touch-manipulation flex-col items-start rounded-2xl px-4 py-3 text-left ring-1 ${
+              supply.hivePoweredDirect
+                ? "bg-pass-soft text-pass ring-pass/30"
+                : "bg-paper text-navy ring-navy/10"
+            }`}
+          >
+            <span className="flex items-center gap-2 font-heading font-semibold">
+              <PlugZap className="size-5" />
+              Powers the Hive
+            </span>
+            <span className="mt-1 text-sm opacity-80">
+              {supply.hivePoweredDirect
+                ? "Proven — trailer supply powers the Hive directly."
+                : "Prove the trailer supply powers the Hive directly."}
+            </span>
+          </button>
+          <button
+            type="button"
+            onClick={() =>
+              patch({
+                regenSupply: {
+                  ...supply,
+                  gensetChargedNoDiesel: true,
+                  gensetChargedNoDieselAt:
+                    supply.gensetChargedNoDieselAt ?? new Date().toISOString(),
+                },
+              })
+            }
+            className={`flex min-h-20 touch-manipulation flex-col items-start rounded-2xl px-4 py-3 text-left ring-1 ${
+              supply.gensetChargedNoDiesel
+                ? "bg-pass-soft text-pass ring-pass/30"
+                : "bg-paper text-navy ring-navy/10"
+            }`}
+          >
+            <span className="flex items-center gap-2 font-heading font-semibold">
+              <BatteryCharging className="size-5" />
+              Charges genset, no diesel
+            </span>
+            <span className="mt-1 text-sm opacity-80">
+              {supply.gensetChargedNoDiesel
+                ? "Proven — genset charges without diesel running."
+                : "Prove the supply charges the genset with diesel off."}
+            </span>
+          </button>
+        </div>
+        <Button
+          type="button"
+          variant="outline"
+          className="mt-3 h-11 rounded-xl"
+          onClick={() => patch({ regenSupply: emptyRegenSupply() })}
+        >
+          Reset both checks
+        </Button>
       </div>
     </section>
   )
