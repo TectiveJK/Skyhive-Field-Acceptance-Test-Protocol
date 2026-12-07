@@ -182,6 +182,7 @@ export function buildReportPdf(raw: Session) {
     session.location || "—",
     session.engineer || "—",
     `Hive IP: ${session.hiveIp || "—"}`,
+    `ReGen IP: ${session.regenIp || "—"}`,
     session.hiveUi?.calibrated ? "Calibrated · all green" : "Not calibrated",
   ].join("   ·   ")
   const metaLines = doc.splitTextToSize(meta, pageWidth - MARGIN * 2)

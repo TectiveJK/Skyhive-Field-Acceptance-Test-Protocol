@@ -112,6 +112,7 @@ export interface Session {
   updatedAt: string
   hiveSerial: string
   hiveIp: string
+  regenIp: string
   hiveHost: string
   hiveDebPackage: string
   hiveDebUpdatedAt: string | null

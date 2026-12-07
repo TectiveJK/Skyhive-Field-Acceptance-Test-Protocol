@@ -17,7 +17,7 @@ export const CATEGORIES: CategoryDef[] = [
     id: "pwr",
     title: "Power and startup",
     summary:
-      "GCS laptop on the hive LAN, SkyCommand vehicle IDs, then Open hive UI (power on, arm, calibrate).",
+      "Start the ReGen first, then GCS laptop on the hive LAN, SkyCommand vehicle IDs, then Open hive UI (power on, arm, calibrate).",
   },
   {
     id: "mot",
@@ -92,6 +92,38 @@ export const TESTS: TestDef[] = [
     phase: "ground",
     coverage: "hive",
     duration: "2 min",
+  },
+  {
+    id: "GEN-01",
+    categoryId: "pwr",
+    category: "Power and startup",
+    title: "Starting the ReGen",
+    why: "The hive runs from the ReGen. Loose power or Ethernet, or a generator that never starts, means the unit never comes up. SkyCommand does not start or stop the generator.",
+    description:
+      "Connect the ReGen power and Ethernet cables, open the ReGen page at this hive’s genset IP, set 56 V / 60 A, prime, then auto-start. Turn the generator off during deployments, swaps and stores.",
+    operatorDoes: [
+      "Find the ReGen power and Ethernet cables on the side of the trailer frame. Connect them to the hive.",
+      "Press the ReGen power cable firmly into Genset 48V–56V. A loose connector can short.",
+      "Plug Ethernet into the connector marked Genset (R).",
+      "From the GCS laptop on the hive LAN, pick this hive in the ReGen directory and open the genset page (http://10.0.2.xxx/).",
+      "Set voltage 56 V and current 60 A, then Set limits.",
+      "Press Primer and listen for the pump from the main tank to the generator. The ECU should come up.",
+      "Press Auto start. Primer must already be on or Auto start will not start the generator.",
+      "Watch voltage and current. They should be reasonable (around 56 V).",
+      "Do not use Aux pump unless you are filling the main tank from an external tank.",
+      "Turn the generator off with Auto start before every deploy, swap or store. Primer is only the fallback if Auto start does not stop it.",
+    ],
+    procedure: [
+      "Power cable seated in Genset 48V–56V. Ethernet in Genset (R).",
+      "ReGen page opens at the genset IP. SkyCommand does not control the generator.",
+      "Limits 56 V / 60 A. Primer on (pump + ECU). Auto start starts the generator.",
+      "Voltage and current look reasonable. Generator will be off during deploy, swap and store.",
+    ],
+    expectedResult:
+      "ReGen cables are seated. The ReGen page is reachable. The generator starts at 56 V / 60 A after primer then auto start, and it is turned off for deployments, swaps and stores.",
+    phase: "ground",
+    coverage: "hive",
+    duration: "10 min",
   },
   {
     id: "COM-02",

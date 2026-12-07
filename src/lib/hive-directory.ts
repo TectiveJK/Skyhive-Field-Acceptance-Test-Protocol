@@ -152,6 +152,7 @@ export function filterHiveDirectory(
     return (
       entry.name.toLowerCase().includes(q) ||
       entry.boardcom.includes(q) ||
+      entry.genset.includes(q) ||
       compactToken(entry.name).includes(compactToken(q))
     )
   })

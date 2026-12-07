@@ -82,7 +82,12 @@ assert(
   TESTS.filter((test) => test.categoryId === "drn")[0]?.id === "DRN-01",
   "DRN-01 propeller orientation must be the first drone test"
 )
-assert(TESTS.length === 19, "field subset must be 19 tests")
+assert(
+  TESTS.filter((test) => test.categoryId === "pwr")[0]?.id === "GEN-01",
+  "GEN-01 Starting the ReGen must be the first power test"
+)
+assert(TESTS.some((test) => test.title === "Starting the ReGen"), "Starting the ReGen must exist")
+assert(TESTS.length === 20, "field subset must be 20 tests")
 
 const fresh = createSession()
 assert(!canAccept(fresh), "new session must not be acceptable")

@@ -6,6 +6,7 @@ import { EditableProtocolSection } from "@/components/editable-protocol-section"
 import { HiveDebianPanel } from "@/components/hive-debian-panel"
 import { HiveUiPanel } from "@/components/hive-ui-panel"
 import { PropellerOrientationDiagram } from "@/components/propeller-orientation"
+import { RegenPanel } from "@/components/regen-panel"
 import { TestPhotos } from "@/components/test-photos"
 import {
   ArrowLeft,
@@ -398,7 +399,7 @@ function HomeScreen({
         <aside className="mt-8 rounded-3xl bg-navy/5 p-5 text-sm leading-relaxed text-navy/80">
           <p className="font-semibold text-navy">What this subset covers</p>
           <p className="mt-2">
-            The full Tective protocol has 63 scenarios. This app keeps the tests that prove a new hive is fit to sell: mechanics, power, propeller orientation on each drone, flights, battery swap, a corridor and a viewpoint job, and close-out.
+            The full Tective protocol has 63 scenarios. This app keeps the tests that prove a new hive is fit to sell: mechanics, starting the ReGen, power, propeller orientation on each drone, flights, battery swap, a corridor and a viewpoint job, and close-out.
           </p>
           <p className="mt-2">
             It does not include HITL/SITL fault injection, GNSS-denied, or advanced in-flight command modes. Those stay on the engineering plan.
@@ -578,6 +579,17 @@ function UnitScreen({
             autoCorrect="off"
             onChange={(event) => patch("hiveIp", event.target.value)}
             placeholder="192.168.0.50"
+          />
+        </Field>
+        <Field label="ReGen IP">
+          <Input
+            className="h-12"
+            value={session.regenIp ?? ""}
+            inputMode="decimal"
+            autoCapitalize="off"
+            autoCorrect="off"
+            onChange={(event) => patch("regenIp", event.target.value)}
+            placeholder="10.0.2.34"
           />
         </Field>
         <div className="grid gap-4 sm:grid-cols-2">
@@ -1104,6 +1116,10 @@ function TestScreen({
         </section>
       )}
 
+      {test.id === "GEN-01" && (
+        <RegenPanel session={session} onChange={onChange} />
+      )}
+
       {test.id === "COM-02" && (
         <HiveDebianPanel session={session} onChange={onChange} />
       )}
@@ -1504,6 +1520,7 @@ function ReportScreen({
           </span>
           <span>{session.engineer || "—"}</span>
           <span>Hive IP: {session.hiveIp || "—"}</span>
+          <span>ReGen IP: {session.regenIp || "—"}</span>
           <span>
             {session.hiveUi?.calibrated ? "Calibrated · all green" : "Not calibrated"}
           </span>

@@ -82,6 +82,7 @@ export function createSession(): Session {
     updatedAt: now.toISOString(),
     hiveSerial: "",
     hiveIp: "",
+    regenIp: "",
     hiveHost: "",
     hiveDebPackage: "",
     hiveDebUpdatedAt: null,
@@ -322,6 +323,7 @@ export function normalizeSession(session: Session): Session {
   return applyAcceptanceGate({
     ...session,
     hiveIp: session.hiveIp ?? "",
+    regenIp: session.regenIp ?? "",
     hiveHost: session.hiveHost ?? "",
     hiveDebPackage: session.hiveDebPackage ?? "",
     hiveDebUpdatedAt: session.hiveDebUpdatedAt ?? null,
