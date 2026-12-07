@@ -1152,20 +1152,18 @@ function TestScreen({
         </section>
       )}
 
-      {test.id !== "SI-10" && (
-        <TestPhotos
-          photos={result.photos ?? []}
-          onChange={(photos: TestPhoto[]) =>
-            onChange({
-              ...session,
-              tests: {
-                ...session.tests,
-                [testId]: { ...result, photos },
-              },
-            })
-          }
-        />
-      )}
+      <TestPhotos
+        photos={result.photos ?? []}
+        onChange={(photos: TestPhoto[]) =>
+          onChange({
+            ...session,
+            tests: {
+              ...session.tests,
+              [testId]: { ...result, photos },
+            },
+          })
+        }
+      />
 
       {test.id !== "SI-10" && (
         <section className="rounded-3xl bg-white p-5 shadow-sm ring-1 ring-navy/10">
