@@ -41,11 +41,6 @@ export const CATEGORIES: CategoryDef[] = [
       "Corridor, viewpoint, mid-mission return, cancel during take-off, and communication-loss failsafe.",
   },
   {
-    id: "lnd",
-    title: "Precision landing",
-    summary: "Landed pose is accurate enough to store and swap a battery.",
-  },
-  {
     id: "flt",
     title: "Fleet coordination",
     summary: "All five drones deploy in order without colliding mechanically.",
@@ -566,29 +561,6 @@ export const TESTS: TestDef[] = [
     phase: "airborne",
     coverage: "hive",
     duration: "10 min",
-  },
-  {
-    id: "LND-03",
-    categoryId: "lnd",
-    category: "Precision landing",
-    title: "Landing alignment for storage and swap",
-    why: "A pretty landing that is rotated or offset will jam the lift or the battery gripper.",
-    description:
-      "Confirm position and heading after landing are inside the mechanical limits for storage and battery replacement.",
-    operatorDoes: [
-      "After a precision landing, look at the mechanical marks / guides.",
-      "Confirm the airframe is square enough for the lift and the battery mechanism.",
-      "If you would not trust an automatic swap, fail this test.",
-    ],
-    procedure: [
-      "Aircraft is down, disarmed, on the guides.",
-      "Offset and heading are within the approved mechanical tolerance.",
-    ],
-    expectedResult:
-      "Landed pose is inside approved storage and battery-replacement tolerances.",
-    phase: "airborne",
-    coverage: "hive",
-    duration: "5 min",
   },
   {
     id: "FLT-01",
