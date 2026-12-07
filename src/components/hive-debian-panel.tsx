@@ -82,7 +82,7 @@ export function HiveDebianPanel({
 
   function rememberUpdate(debName: string, hostName: string) {
     const now = new Date().toISOString()
-    const result = session.tests["COM-01"]
+    const result = session.tests["COM-02"]
     onChange({
       ...session,
       hiveDebPackage: debName,
@@ -90,7 +90,7 @@ export function HiveDebianPanel({
       hiveDebUpdatedAt: now,
       tests: {
         ...session.tests,
-        "COM-01": {
+        "COM-02": {
           ...result,
           evidence: result?.evidence.trim() || debName,
         },

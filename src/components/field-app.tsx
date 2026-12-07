@@ -5,6 +5,7 @@ import { useEffect, useState, type ReactNode } from "react"
 import { EditableProtocolSection } from "@/components/editable-protocol-section"
 import { HiveDebianPanel } from "@/components/hive-debian-panel"
 import { HiveUiPanel } from "@/components/hive-ui-panel"
+import { PropellerOrientationDiagram } from "@/components/propeller-orientation"
 import { TestPhotos } from "@/components/test-photos"
 import {
   ArrowLeft,
@@ -397,7 +398,7 @@ function HomeScreen({
         <aside className="mt-8 rounded-3xl bg-navy/5 p-5 text-sm leading-relaxed text-navy/80">
           <p className="font-semibold text-navy">What this subset covers</p>
           <p className="mt-2">
-            The full Tective protocol has 63 scenarios. This app keeps the tests that prove a new hive is fit to sell: mechanics, power and links, the five drones in flight, battery swap, a corridor and a viewpoint job, ground e-stop, and close-out.
+            The full Tective protocol has 63 scenarios. This app keeps the tests that prove a new hive is fit to sell: mechanics, power, propeller orientation on each drone, flights, battery swap, a corridor and a viewpoint job, and close-out.
           </p>
           <p className="mt-2">
             It does not include HITL/SITL fault injection, GNSS-denied, or advanced in-flight command modes. Those stay on the engineering plan.
@@ -806,8 +807,7 @@ function TestScreen({
   }, [testId])
 
   const test = base ? resolveTest(base, edits) : undefined
-  const hideProcedureAndResult =
-    testId === "SI-10" || testId === "PHY-01"
+  const hideProcedureAndResult = testId === "SI-10"
 
   function patchCopy(patch: ProtocolEdits[string]) {
     if (!base) return
@@ -969,6 +969,8 @@ function TestScreen({
         </p>
       </EditableProtocolSection>
 
+      {test.id === "DRN-01" ? <PropellerOrientationDiagram /> : null}
+
       <EditableProtocolSection
         title="What you do"
         titleClassName="font-heading text-lg font-semibold text-navy"
@@ -1102,7 +1104,7 @@ function TestScreen({
         </section>
       )}
 
-      {test.id === "COM-01" && (
+      {test.id === "COM-02" && (
         <HiveDebianPanel session={session} onChange={onChange} />
       )}
 

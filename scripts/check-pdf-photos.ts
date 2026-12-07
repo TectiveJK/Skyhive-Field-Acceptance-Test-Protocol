@@ -8,10 +8,10 @@ const JPEG =
 
 const session = createSession()
 session.hiveSerial = "HIVE-PDF-PHOTO"
-session.tests["PHY-01"] = {
-  ...session.tests["PHY-01"],
+session.tests["DRN-01"] = {
+  ...session.tests["DRN-01"],
   status: "pass",
-  notes: "Visual check with plate photo",
+  notes: "Propellers match the ReFly R/L diagram",
   completedAt: new Date().toISOString(),
   photos: [
     {
@@ -31,8 +31,8 @@ const latin = bytes.toString("latin1")
 if (!latin.includes("Evidence photos")) {
   throw new Error("PDF is missing the Evidence photos heading")
 }
-if (!latin.includes("PHY-01")) {
-  throw new Error("PDF is missing PHY-01")
+if (!latin.includes("DRN-01")) {
+  throw new Error("PDF is missing DRN-01")
 }
 if (!latin.includes("JFIF") && !latin.includes("/DCTDecode")) {
   throw new Error("PDF does not contain an embedded JPEG")

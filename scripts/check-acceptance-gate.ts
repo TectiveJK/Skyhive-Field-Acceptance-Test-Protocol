@@ -72,6 +72,17 @@ assert(
 assert(TESTS.some((test) => test.id === "REL-04"), "REL-04 final health inspection must remain")
 assert(TESTS.some((test) => test.id === "PHY-UI"), "PHY-UI Open hive UI must remain")
 assert(TESTS.some((test) => test.id === "SI-13"), "SI-13 emergency buttons must remain")
+assert(
+  !TESTS.some((test) =>
+    ["PHY-01", "COM-01", "BAT-05", "MSN-06", "MSN-03", "SAF-07"].includes(test.id)
+  ),
+  "dropped field tests must not remain in the subset"
+)
+assert(
+  TESTS.filter((test) => test.categoryId === "drn")[0]?.id === "DRN-01",
+  "DRN-01 propeller orientation must be the first drone test"
+)
+assert(TESTS.length === 19, "field subset must be 19 tests")
 
 const fresh = createSession()
 assert(!canAccept(fresh), "new session must not be acceptable")
@@ -80,14 +91,14 @@ assert(
   "open tests must block acceptance"
 )
 
-const failed = setTest(passAll(fresh), "PHY-01", "fail")
+const failed = setTest(passAll(fresh), "SI-13", "fail")
 assert(!canAccept(failed), "failed mandatory test must block acceptance")
 assert(
-  acceptanceBlockers(failed).some((item) => item.testId === "PHY-01" && item.reason.includes("failed")),
+  acceptanceBlockers(failed).some((item) => item.testId === "SI-13" && item.reason.includes("failed")),
   "failed test must be listed"
 )
 
-const blocked = setTest(passAll(fresh), "COM-01", "blocked")
+const blocked = setTest(passAll(fresh), "COM-02", "blocked")
 assert(!canAccept(blocked), "blocked mandatory test must block acceptance")
 
 const naBare = setTest(passAll(fresh), "MSN-04", "na")

@@ -11,13 +11,13 @@ export const CATEGORIES: CategoryDef[] = [
   {
     id: "phy",
     title: "Mechanical inspection",
-    summary: "Serial, visual inspection, and e-stop, before power and the hive UI.",
+    summary: "Serial and e-stop, before power and the hive UI.",
   },
   {
     id: "pwr",
     title: "Power and startup",
     summary:
-      "GCS laptop on the hive LAN, SkyCommand vehicle IDs, Connectivity, then Open hive UI (power on, arm, calibrate).",
+      "GCS laptop on the hive LAN, SkyCommand vehicle IDs, then Open hive UI (power on, arm, calibrate).",
   },
   {
     id: "mot",
@@ -27,28 +27,22 @@ export const CATEGORIES: CategoryDef[] = [
   {
     id: "drn",
     title: "Each of the five drones",
-    summary: "Deploy, fly, film, and store every aircraft.",
+    summary: "Propellers first, then deploy, fly, film, and store every aircraft.",
   },
   {
     id: "bat",
     title: "Battery carousel",
-    summary: "Automatic swap and no-go on a weak pack.",
+    summary: "Automatic swap after landing.",
   },
   {
     id: "msn",
     title: "Basic missions",
-    summary:
-      "Corridor, viewpoint, mid-mission return, cancel during take-off, and communication-loss failsafe.",
+    summary: "Corridor, viewpoint, and communication-loss failsafe.",
   },
   {
     id: "flt",
     title: "Fleet coordination",
     summary: "All five drones deploy in order without colliding mechanically.",
-  },
-  {
-    id: "saf",
-    title: "Ground safety",
-    summary: "Emergency stop and mechanical recovery on the ground.",
   },
   {
     id: "rel",
@@ -79,31 +73,6 @@ export const TESTS: TestDef[] = [
     phase: "ground",
     coverage: "hive",
     duration: "2 min",
-  },
-  {
-    id: "PHY-01",
-    categoryId: "phy",
-    category: "Mechanical inspection",
-    title: "Visual inspection",
-    why: "A customer cannot take a unit with transport damage, missing fasteners or pinched cables.",
-    description:
-      "Walk the whole SkyHive and confirm the structure, panels, doors, landing platform, connectors, fasteners and cable routing are complete and undamaged.",
-    operatorDoes: [
-      "Open every panel and door you can reach without tools unless the build sheet requires tools.",
-      "Inspect the landing platform, five storage positions, carousel housing and cable trays.",
-      "Look for cracks, dents, loose fasteners, pinched looms, foreign objects and unfinished assembly.",
-      "Photograph any defect and write the defect ID in Evidence.",
-    ],
-    procedure: [
-      "Start at the landing platform and work clockwise around the hive.",
-      "Check each of the five storage bays, then the fifteen-position carousel, then doors and hatches.",
-      "Confirm connectors are seated, cable ties are present, and nothing fouls a moving part.",
-    ],
-    expectedResult:
-      "No damage, obstructions or manufacturing defects. Hive is visually complete and safe to power.",
-    phase: "ground",
-    coverage: "hive",
-    duration: "15–20 min",
   },
   {
     id: "SI-13",
@@ -137,6 +106,7 @@ export const TESTS: TestDef[] = [
       "On the laptop, use a named network profile (for example “Hive connection SF main 1.1”).",
       "Set IPv4 to Manual. Address 10.0.1.1. Netmask 255.255.0.0. Leave gateway empty. Disable IPv6.",
       "Apply the profile. Confirm the cable link is up.",
+      "If this hive needs a software update, choose the debian in Update hive software, enter the tective password, and tap Install on hive.",
     ],
     procedure: [
       "Ethernet is in Tracking Antenna (L), or the tracking-antenna extra port if that is fitted.",
@@ -175,36 +145,13 @@ export const TESTS: TestDef[] = [
     duration: "5 min",
   },
   {
-    id: "COM-01",
-    categoryId: "pwr",
-    category: "Power and startup",
-    title: "Connectivity",
-    why: "If the hive, SkyCommand and a drone disagree, you cannot operate.",
-    description:
-      "Confirm communications between the hive, SkyCommand and all five drones. If this hive needs a software update, install the hive debian from the GCS laptop first.",
-    operatorDoes: [
-      "If the hive needs a software update, choose the debian (for example hive_0.1.0-b4+26ccd98_amd64.deb) in Update hive software, enter the tective password, and tap Install on hive. Do this from the GCS laptop on the hive LAN.",
-      "On SkyCommand, confirm hive link and five drone links.",
-      "If a link drops, note when and whether it recovers.",
-    ],
-    procedure: [
-      "This app copies hive_*.deb to tective@<hive>.local:/home/tective/deploy and runs sudo apt install ./hive_*.deb, then reboots if that box is ticked.",
-      "Hive connected. Five drones connected. No stale heartbeats during the check.",
-    ],
-    expectedResult:
-      "Hive debian is installed when an update was required. Hive, SkyCommand and all five drones remain in communication for the check.",
-    phase: "ground",
-    coverage: "hive",
-    duration: "10 min",
-  },
-  {
     id: "PHY-UI",
     categoryId: "pwr",
     category: "Power and startup",
     title: "Open hive UI",
     why: "The hive has to be powered, armed and calibrated from its own UI before anyone commands the lift, carousel or battery hatch.",
     description:
-      "After cold start and connectivity, open the hive UI at this unit’s IP. Power on, arm, then calibrate. When calibration finishes, every hive part must show green. Only then run the lift, carousel and hatch checks.",
+      "After the GCS laptop is on the hive LAN and SkyCommand shows the hive, open the hive UI at this unit’s IP. Power on, arm, then calibrate. When calibration finishes, every hive part must show green. Only then run the lift, carousel and hatch checks.",
     operatorDoes: [
       "Enter the hive IP for this unit. Open hive UI on the same network as the SkyHive.",
       "Power on from the hive UI. Confirm computers come up.",
@@ -297,6 +244,34 @@ export const TESTS: TestDef[] = [
     phase: "ground",
     coverage: "carousel",
     duration: "25 min",
+  },
+  {
+    id: "DRN-01",
+    categoryId: "drn",
+    category: "Each of the five drones",
+    title: "Propeller orientation",
+    why: "A propeller on the wrong motor will not lift in the right direction and can destroy the airframe on the first spool-up.",
+    description:
+      "On each of the five drones, confirm the four ReFly propellers are the correct hand (R or L) and sit on the correct motors. The gimbal side is the front of the drone. Align the aircraft to the diagram on this page.",
+    operatorDoes: [
+      "The gimbal side is the front of the drone. Align the aircraft to the diagram on this page.",
+      "Positions 1 (front-right) and 2 (rear-left) must be props marked R (counter-clockwise).",
+      "Positions 3 (front-left) and 4 (rear-right) must be props marked L (clockwise).",
+      "Check the marking on the prop, not only the colour of the hub.",
+      "If a prop is on the wrong motor, stop. Remove it with a Torx 10 bit. Fit the correct spare (1× L or 1× R, two spacers, two pre-loctited screws) and tighten to 1 N·m.",
+      "Mark each of the five drones when all four props are correct.",
+    ],
+    procedure: [
+      "Gimbal = front. Match the aircraft to the diagram.",
+      "Motors 1 and 2: prop marked R (counter-clockwise).",
+      "Motors 3 and 4: prop marked L (clockwise).",
+      "Wrong prop: Torx 10 removal, spacers fitted, two pre-loctited screws, 1 N·m.",
+    ],
+    expectedResult:
+      "All five drones have R props on motors 1 and 2 and L props on motors 3 and 4. No propeller is reversed or missing a spacer.",
+    phase: "ground",
+    coverage: "drones",
+    duration: "5 min per drone",
   },
   {
     id: "DRN-03",
@@ -420,30 +395,6 @@ export const TESTS: TestDef[] = [
     duration: "10 min",
   },
   {
-    id: "BAT-05",
-    categoryId: "bat",
-    category: "Battery carousel",
-    title: "Insufficient battery — no take-off",
-    why: "The hive must refuse a launch on a pack that is too low.",
-    description:
-      "On the ground, confirm that insufficient battery capacity blocks unauthorised take-off and raises the required warning.",
-    operatorDoes: [
-      "Use a pack below the configured minimum, or the approved ground simulation of that condition. Do not fly it.",
-      "Command deploy/take-off as a customer would.",
-      "Confirm the command is rejected and the warning is obvious.",
-    ],
-    procedure: [
-      "Low-capacity condition is recognised.",
-      "Take-off / deploy is prevented.",
-      "Warning is displayed and recorded.",
-    ],
-    expectedResult:
-      "Unauthorised take-off is prevented and the operator sees the required warning. No motors spool for flight.",
-    phase: "ground",
-    coverage: "hive",
-    duration: "10 min",
-  },
-  {
     id: "MSN-01",
     categoryId: "msn",
     category: "Basic missions",
@@ -486,55 +437,6 @@ export const TESTS: TestDef[] = [
     phase: "airborne",
     coverage: "hive",
     duration: "15–25 min",
-  },
-  {
-    id: "MSN-06",
-    categoryId: "msn",
-    category: "Basic missions",
-    title: "Return to hive during a mission",
-    why: "The operator must be able to abort a job and get the aircraft back in the box.",
-    description:
-      "While a mission is running, command return to hive. Confirm interruption, return, landing and storage.",
-    operatorDoes: [
-      "Start an approved mission. Once it is clearly underway, command Return to Hive.",
-      "Do not use a hidden engineering command — use the operator control.",
-    ],
-    procedure: [
-      "Mission interrupts.",
-      "Aircraft returns, lands and stores.",
-      "SkyCommand shows the job as interrupted/returned, not as successfully completed if it was not.",
-    ],
-    expectedResult:
-      "Return-to-hive interrupts the job and finishes with a stored, disarmed drone.",
-    phase: "airborne",
-    coverage: "hive",
-    duration: "10–15 min",
-  },
-  {
-    id: "MSN-03",
-    categoryId: "msn",
-    category: "Basic missions",
-    title: "Mission cancellation during take-off",
-    why: "A cancelled take-off has to stop the job and put the drone in a known safe state, not keep climbing or hang on take-off.",
-    description:
-      "Start a mission and cancel it during the take-off phase. Verify that the drone transitions to the defined safe state and that its status is correctly displayed in SkyCommand.",
-    operatorDoes: [
-      "In SkyCommand, start a corridor mission from the hive.",
-      "During take-off, before the drone has reached the first waypoint, cancel the mission.",
-      "Watch the drone leave take-off and go to the safe state SkyCommand is configured to use.",
-      "Check that the status shown in SkyCommand matches that state.",
-    ],
-    procedure: [
-      "Start a corridor mission from the hive.",
-      "Cancel during take-off, before the first waypoint.",
-      "The drone leaves take-off and goes to the configured safe state.",
-      "SkyCommand status matches what the drone is actually doing.",
-    ],
-    expectedResult:
-      "Cancelling during take-off stops the mission. The drone goes to the configured safe state (the mode SkyCommand shows for a cancelled take-off), and the on-screen status matches what the drone is actually doing. It does not continue the mission or freeze on take-off.",
-    phase: "airborne",
-    coverage: "hive",
-    duration: "10 min",
   },
   {
     id: "MSN-04",
@@ -584,29 +486,6 @@ export const TESTS: TestDef[] = [
     phase: "airborne",
     coverage: "drones",
     duration: "20–30 min",
-  },
-  {
-    id: "SAF-07",
-    categoryId: "saf",
-    category: "Ground safety",
-    title: "Emergency stop and mechanical recovery",
-    why: "The field crew must be able to freeze the hive and then recover it safely.",
-    description:
-      "On the ground, press emergency stop and confirm motion stops, then recover the mechanics using the approved procedure.",
-    operatorDoes: [
-      "Put the hive in a moving but safe ground state (for example a slow lift or carousel jog), drones disarmed.",
-      "Hit the physical e-stop. Confirm everything stops.",
-      "Follow the approved recovery: reset, home, ready. Do not skip steps.",
-    ],
-    procedure: [
-      "E-stop cuts motion immediately. No unexpected restart.",
-      "Recovery procedure restores a safe, commanded state.",
-    ],
-    expectedResult:
-      "Emergency stop halts mechanics at once. Approved recovery returns the hive to a safe operable state.",
-    phase: "ground",
-    coverage: "hive",
-    duration: "10 min",
   },
   {
     id: "REL-04",
