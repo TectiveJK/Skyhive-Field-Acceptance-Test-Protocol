@@ -17,7 +17,7 @@ export const CATEGORIES: CategoryDef[] = [
     id: "pwr",
     title: "Power and startup",
     summary:
-      "Cold start, GCS laptop on the hive LAN, SkyCommand vehicle IDs, then Open hive UI and calibrate.",
+      "GCS laptop on the hive LAN, SkyCommand vehicle IDs, Connectivity, then Open hive UI (power on, arm, calibrate).",
   },
   {
     id: "mot",
@@ -165,30 +165,6 @@ export const TESTS: TestDef[] = [
     phase: "ground",
     coverage: "hive",
     duration: "2 min",
-  },
-  {
-    id: "PWR-01",
-    categoryId: "pwr",
-    category: "Power and startup",
-    title: "Cold startup",
-    why: "A customer will power the hive from off. It has to come up cleanly the first time.",
-    description:
-      "Start from fully powered off. Confirm mechanics, computers, radios and SkyCommand services initialise.",
-    operatorDoes: [
-      "Shut the hive down completely, including computers and radios. Wait until it is dark and silent.",
-      "Apply mains / site power using the normal customer start sequence.",
-      "Watch the boot until SkyCommand shows the hive as ready, or until a timeout you would not accept in the field.",
-    ],
-    procedure: [
-      "Power on. Confirm PSU and computer LEDs come up in the documented order.",
-      "Wait for mechanical homing if the unit homes on boot — nobody in the envelope.",
-      "Confirm SkyCommand connects, services are green, and no unexplained errors remain.",
-    ],
-    expectedResult:
-      "Hive boots to a usable ready state. Mechanisms, computers, communications and software services initialise without unexplained faults.",
-    phase: "ground",
-    coverage: "hive",
-    duration: "15 min",
   },
   {
     id: "COM-02",

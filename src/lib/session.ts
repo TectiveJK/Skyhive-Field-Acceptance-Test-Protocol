@@ -307,9 +307,9 @@ export function touch(session: Session): Session {
 }
 
 export function normalizeSession(session: Session): Session {
-  const tests: Record<string, TestResult> = { ...session.tests }
+  const tests: Record<string, TestResult> = {}
   for (const test of TESTS) {
-    const existing = tests[test.id]
+    const existing = session.tests[test.id]
     tests[test.id] = existing
       ? { ...emptyResult(), ...existing, photos: existing.photos ?? [] }
       : emptyResult()

@@ -53,6 +53,12 @@ function assert(condition: unknown, message: string) {
   if (!condition) throw new Error(message)
 }
 
+assert(
+  !TESTS.some((test) => test.id === "PWR-01"),
+  "PWR-01 Cold startup must not be a separate test"
+)
+assert(TESTS.some((test) => test.id === "PHY-UI"), "PHY-UI Open hive UI must remain")
+
 const fresh = createSession()
 assert(!canAccept(fresh), "new session must not be acceptable")
 assert(
