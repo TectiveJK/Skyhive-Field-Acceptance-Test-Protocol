@@ -6,6 +6,7 @@ import { EditableProtocolSection } from "@/components/editable-protocol-section"
 import { HiveDebianPanel } from "@/components/hive-debian-panel"
 import { HiveUiPanel } from "@/components/hive-ui-panel"
 import { PropellerOrientationDiagram } from "@/components/propeller-orientation"
+import { TrailerPeripherals } from "@/components/trailer-peripherals"
 import { RegenPanel } from "@/components/regen-panel"
 import { TestPhotos } from "@/components/test-photos"
 import {
@@ -982,6 +983,7 @@ function TestScreen({
       </EditableProtocolSection>
 
       {test.id === "DRN-01" ? <PropellerOrientationDiagram /> : null}
+      {test.id === "PKG-01" ? <TrailerPeripherals /> : null}
 
       <EditableProtocolSection
         title="What you do"

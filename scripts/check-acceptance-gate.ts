@@ -105,6 +105,15 @@ assert(
   "PKG-01 package completeness must follow SI-10"
 )
 assert(TESTS.some((test) => test.title === "Package completeness"), "Package completeness must exist")
+assert(
+  TESTS.some(
+    (test) =>
+      test.id === "PKG-01" &&
+      /XY Gantry/i.test(test.operatorDoes.join(" ")) &&
+      /ReGen/i.test(test.operatorDoes.join(" "))
+  ),
+  "PKG-01 must check trailer peripherals from the numbered picture"
+)
 assert(TESTS.length === 21, "field subset must be 21 tests")
 
 const fresh = createSession()
