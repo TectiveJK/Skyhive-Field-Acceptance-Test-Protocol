@@ -53,7 +53,7 @@ This is the field subset of Tective’s Production & Field Acceptance Test Proto
 | Mechanical | SkyHive serial first, then emergency buttons disengaged |
 | Power | Starting the ReGen first, then GCS laptop on hive LAN (hive debian update lives here), SkyCommand vehicle IDs, then Open hive UI (power on, arm, calibrate) |
 | Lift, carousel and hatch | Doors and hatches first, then storage lift and fifteen carousel positions |
-| Each drone | Propeller orientation first, then deploy, short flight, camera and gimbal (including stabilization), store |
+| Each drone | Propeller orientation first, then deploy, short flight, camera and gimbal (stabilization and night vision), store |
 | Batteries | Auto-swap after landing |
 | Missions | Corridor, viewpoint, and communication-loss failsafe |
 | Fleet | Sequential deploy of all five |
@@ -79,7 +79,7 @@ Not in this subset (leave them on the engineering plan): HITL/SITL fault injecti
 | Each drone | DRN-01 | Propeller orientation (first) |
 | | DRN-03 | Automated deployment |
 | | DRN-04 | Basic flight stability |
-| | DRN-05 | Camera and gimbal (including stabilization) |
+| | DRN-05 | Camera and gimbal (stabilization and night vision) |
 | | DRN-06 | Automated landing and storage |
 | Batteries | BAT-02 | Automated battery replacement |
 | Missions | MSN-01 | Corridor mission, hive to hive |
