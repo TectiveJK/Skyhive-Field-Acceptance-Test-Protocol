@@ -113,7 +113,7 @@ assert(TESTS.some((test) => test.id === "PHY-UI"), "PHY-UI Open hive UI must rem
 assert(TESTS.some((test) => test.id === "SI-13"), "SI-13 emergency buttons must remain")
 assert(
   !TESTS.some((test) =>
-    ["PHY-01", "COM-01", "BAT-05", "MSN-06", "MSN-03", "SAF-07"].includes(test.id)
+    ["PHY-01", "COM-01", "BAT-02", "BAT-05", "MSN-06", "MSN-03", "SAF-07"].includes(test.id)
   ),
   "dropped field tests must not remain in the subset"
 )
@@ -166,7 +166,8 @@ assert(
   ),
   "PKG-01 must check trailer peripherals from the numbered picture"
 )
-assert(TESTS.length === 22, "field subset must be 22 tests")
+assert(TESTS.length === 21, "field subset must be 21 tests")
+assert(!TESTS.some((test) => test.categoryId === "bat"), "empty battery-swap category must be gone")
 assert(
   TESTS.some((test) => test.id === "GNSS-01"),
   "GNSS-01 GNSS Denied corridor mission must exist"

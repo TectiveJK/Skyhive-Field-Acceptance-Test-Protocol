@@ -31,11 +31,6 @@ export const CATEGORIES: CategoryDef[] = [
       "Propellers first, then deploy, fly, camera and gimbal (stabilization, thermal, and Jeroen’s vibration script), and store every aircraft.",
   },
   {
-    id: "bat",
-    title: "Battery carousel",
-    summary: "Automatic swap after landing.",
-  },
-  {
     id: "msn",
     title: "Basic missions",
     summary: "Corridor, viewpoint, and communication-loss failsafe.",
@@ -447,30 +442,6 @@ export const TESTS: TestDef[] = [
     phase: "airborne",
     coverage: "drones",
     duration: "5–8 min per drone",
-  },
-  {
-    id: "BAT-02",
-    categoryId: "bat",
-    category: "Battery carousel",
-    title: "Automated battery replacement",
-    why: "The carousel exists to swap packs without a technician on the pad.",
-    description:
-      "After a landing, confirm the hive removes the used pack, installs a charged pack, locks it and makes the electrical connection.",
-    operatorDoes: [
-      "Use a drone that has landed on the pad (from DRN-06 or a dedicated swap).",
-      "Command or allow the automatic battery replacement.",
-      "Watch removal, install, lock and the new pack coming online.",
-    ],
-    procedure: [
-      "Used pack is released and returned to a carousel slot.",
-      "A charged pack is presented, seated, locked and electrically connected.",
-      "SkyCommand shows the new battery identity on that drone.",
-    ],
-    expectedResult:
-      "Automatic removal, installation, locking and electrical connection succeed. New pack identity is correct.",
-    phase: "airborne",
-    coverage: "hive",
-    duration: "10 min",
   },
   {
     id: "MSN-01",
