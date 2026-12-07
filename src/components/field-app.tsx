@@ -1554,6 +1554,43 @@ function ReportScreen({
             })}
           </tbody>
         </table>
+        {TESTS.some((test) => (session.tests[test.id]?.photos?.length ?? 0) > 0) ? (
+          <section className="mt-8 space-y-5">
+            <h2 className="font-heading text-lg font-semibold">Evidence photos</h2>
+            {TESTS.map((test) => {
+              const photos = session.tests[test.id]?.photos ?? []
+              if (photos.length === 0) return null
+              return (
+                <div key={test.id}>
+                  <h3 className="text-sm font-semibold text-navy">
+                    {test.id} · {test.title}
+                  </h3>
+                  <ul className="mt-2 grid grid-cols-2 gap-3">
+                    {photos.map((photo, index) => (
+                      <li
+                        key={photo.id}
+                        className="overflow-hidden rounded-2xl bg-paper ring-1 ring-navy/10"
+                      >
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img
+                          src={photo.dataUrl}
+                          alt={`${test.id} photo ${index + 1}`}
+                          className="aspect-[4/3] w-full object-cover"
+                        />
+                        <p className="px-3 py-2 text-xs text-muted-foreground">
+                          Photo {index + 1}
+                          {photo.capturedAt
+                            ? ` · ${photo.capturedAt.slice(0, 10)}`
+                            : ""}
+                        </p>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )
+            })}
+          </section>
+        ) : null}
         {session.signoff.defects ? (
           <p className="mt-6 text-sm">
             Defects: {session.signoff.defects}

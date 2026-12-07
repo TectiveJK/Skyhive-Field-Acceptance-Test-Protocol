@@ -2,7 +2,7 @@ import { jsPDF } from "jspdf"
 import autoTable from "jspdf-autotable"
 import { applyAcceptanceGate, canAccept, progress } from "./session"
 import { TESTS } from "./tests"
-import type { Session } from "./types"
+import type { Session, TestPhoto } from "./types"
 
 const NAVY: [number, number, number] = [14, 42, 67]
 const MUTED: [number, number, number] = [80, 90, 100]
@@ -35,6 +35,116 @@ function nextY(doc: jsPDF, y: number, needed: number) {
   return y
 }
 
+function photoFormat(dataUrl: string): "JPEG" | "PNG" {
+  return dataUrl.startsWith("data:image/png") ? "PNG" : "JPEG"
+}
+
+function testsWithPhotos(session: Session) {
+  return TESTS.map((test) => ({
+    test,
+    photos: session.tests[test.id]?.photos ?? [],
+  })).filter((row) => row.photos.length > 0)
+}
+
+function addPhotoBlock(
+  doc: jsPDF,
+  photo: TestPhoto,
+  x: number,
+  y: number,
+  maxWidth: number,
+  maxHeight: number
+): number {
+  try {
+    const props = doc.getImageProperties(photo.dataUrl)
+    const ratio = props.width / Math.max(props.height, 1)
+    let width = maxWidth
+    let height = width / ratio
+    if (height > maxHeight) {
+      height = maxHeight
+      width = height * ratio
+    }
+    doc.addImage(
+      photo.dataUrl,
+      photoFormat(photo.dataUrl),
+      x,
+      y,
+      width,
+      height,
+      undefined,
+      "FAST"
+    )
+    return height
+  } catch {
+    doc.setFont("helvetica", "normal")
+    doc.setFontSize(8)
+    doc.setTextColor(...MUTED)
+    doc.text("Photo could not be embedded", x, y + 5)
+    return 8
+  }
+}
+
+function addEvidencePhotos(doc: jsPDF, session: Session, startY: number): number {
+  const rows = testsWithPhotos(session)
+  if (rows.length === 0) return startY
+
+  const pageWidth = doc.internal.pageSize.getWidth()
+  const contentWidth = pageWidth - MARGIN * 2
+  const gap = 4
+  const colWidth = (contentWidth - gap) / 2
+  const maxHeight = 52
+  const caption = 6
+
+  let y = nextY(doc, startY, 14)
+  doc.setFont("helvetica", "bold")
+  doc.setFontSize(12)
+  doc.setTextColor(...NAVY)
+  doc.text("Evidence photos", MARGIN, y)
+  y += 8
+
+  for (const row of rows) {
+    y = nextY(doc, y, maxHeight + caption + 10)
+    doc.setFont("helvetica", "bold")
+    doc.setFontSize(10)
+    doc.setTextColor(...NAVY)
+    const heading = doc.splitTextToSize(
+      `${row.test.id}  ·  ${row.test.title}`,
+      contentWidth
+    )
+    doc.text(heading, MARGIN, y)
+    y += heading.length * 5 + 2
+
+    let col = 0
+    let rowHeight = 0
+    row.photos.forEach((photo, index) => {
+      if (col === 0) {
+        y = nextY(doc, y, maxHeight + caption + 4)
+        rowHeight = 0
+      }
+      const x = MARGIN + col * (colWidth + gap)
+      const height = addPhotoBlock(doc, photo, x, y, colWidth, maxHeight)
+      doc.setFont("helvetica", "normal")
+      doc.setFontSize(8)
+      doc.setTextColor(...MUTED)
+      const when = photo.capturedAt?.slice(0, 10)
+      doc.text(
+        `Photo ${index + 1}${when ? `  ·  ${when}` : ""}`,
+        x,
+        y + height + 4
+      )
+      rowHeight = Math.max(rowHeight, height + caption)
+      col += 1
+      if (col === 2) {
+        y += rowHeight + 3
+        col = 0
+      }
+    })
+    if (col === 1) y += rowHeight + 3
+    y += 4
+  }
+
+  return y
+}
+
 function savePdfFile(blob: Blob, name: string) {
   const url = URL.createObjectURL(blob)
   const anchor = document.createElement("a")
@@ -46,7 +156,7 @@ function savePdfFile(blob: Blob, name: string) {
   window.setTimeout(() => URL.revokeObjectURL(url), 1_000)
 }
 
-export async function exportReportPdf(raw: Session) {
+export function buildReportPdf(raw: Session) {
   const session = applyAcceptanceGate(raw)
   const doc = new jsPDF({ unit: "mm", format: "a4", orientation: "portrait" })
   const pageWidth = doc.internal.pageSize.getWidth()
@@ -144,6 +254,8 @@ export async function exportReportPdf(raw: Session) {
     y += defectLines.length * 5 + 6
   }
 
+  y = addEvidencePhotos(doc, session, y + 4)
+
   y = nextY(doc, y, 14)
   doc.setFontSize(10)
   doc.setTextColor(...NAVY)
@@ -172,5 +284,10 @@ export async function exportReportPdf(raw: Session) {
     )
   }
 
+  return { doc, session }
+}
+
+export async function exportReportPdf(raw: Session) {
+  const { doc, session } = buildReportPdf(raw)
   savePdfFile(doc.output("blob"), pdfFileName(session))
 }
