@@ -71,9 +71,26 @@ Not in this subset (leave them on the engineering plan): HITL/SITL fault injecti
 4. Walk tests in order. **SI-10 SkyHive serial number** is always counted as passed (no Pass/Fail pad) so a complete run can close **29/29**. Enter the serial on that page or on the unit record. Then visual inspection and the **SkyHive pre-flight system inspection** (top surface, gripper arms, emergency buttons). **Power and startup** comes next: cold start, GCS laptop on the hive LAN (10.0.1.1 / 255.255.0.0), SkyCommand and vehicle IDs, **Connectivity**, then **Open hive UI**. On Connectivity, choose the hive debian (for example `hive_0.1.0-b4+26ccd98_amd64.deb`) in **Update hive software**, enter the tective password, and tap **Install on hive**. The app copies the file and runs `apt install` — no terminal. Do this from the GCS laptop on the hive LAN (`npm run dev`); the live website cannot SSH to the hive. On Open hive UI, pick the hive from the **Hive IP directory** (Networking Convention Overview: IBB / Skyfence / Agri Boardcom addresses) then Power on, Arm and Calibrate. Lift, carousel and hatch wait until every hive part is green. Ground tests can run first; airborne tests warn until briefing is ticked.
 5. On each test page you can **Edit** Why this test, What you do, Expected procedure, and Expected result. SI-10, PHY-01 and SI-11 have no Expected procedure or Expected result blocks. Those edits stay on this iPad.
 6. **Upload photo** on a test page to keep camera or library pictures with that result.
-7. Sign off, export JSON, and **Export PDF** to save the field report as a file on this computer (it does not open the print dialog). Every save also writes the report to the **Tective archive**, so another signed-in laptop or iPad sees the same unit list. **Accepted** is locked until every mandatory test is Pass or N/A with an engineering reason. A fail, a blocked test, or an open test cannot be signed as accepted. Rejected and pending retest stay available.
+7. Sign off, export JSON, and **Export PDF** to save the field report as a file on this computer (it does not open the print dialog). Every save also writes the report to the **Tective archive**, so another signed-in laptop or iPad sees the same unit list. **Accepted** is locked until every mandatory test is closed — see **Final acceptance** below.
 
 N/A still needs an engineering reason in the notes. Do not fly a blocked or failed aircraft to “see if it recovers.”
+
+## Final acceptance
+
+The app will not let anyone mark a unit **Accepted** while a mandatory test is failed, blocked, or still open. All **29** field tests in this subset are mandatory.
+
+| Result | Can the unit be accepted? |
+| --- | --- |
+| Pass | Yes, once every other mandatory test is also closed |
+| N/A with an engineering reason in the notes | Yes |
+| N/A with empty notes | No |
+| Fail | No |
+| Blocked | No |
+| Open (not completed) | No |
+
+If a drone test is marked Pass, all five aircraft must be passed. If **PHY-02 Lift** is marked Pass, all five lift positions must be passed. If **PHY-03 Carousel** is marked Pass, all fifteen carousel positions must be passed.
+
+Sign-off lists the blocking tests, greys out **Accepted**, and ignores a tap. **Rejected** and **Pending retest** stay available so a unit that cannot ship can still be closed. Home cards show **Not accepted**, **Pending retest**, **Rejected**, or **Accepted**. The archive, this iPad’s local copy, JSON export, and the PDF all strip a forged Accepted, so a report cannot be stored as accepted while mandatory work is still open.
 
 ## Tective archive
 
