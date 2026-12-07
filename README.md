@@ -1,6 +1,6 @@
 # SkyHive Field Acceptance
 
-Field checklist for proving a **new-build SkyHive** is ready to sell. Opens on Tective iPads and other Tective computers.
+Field checklist for proving a **new-build SkyHive** is ready to sell. Opens on Tective computers.
 
 Repository: [github.com/TectiveJK/Skyhive-Field-Acceptance-Test-Protocol](https://github.com/TectiveJK/Skyhive-Field-Acceptance-Test-Protocol)
 
