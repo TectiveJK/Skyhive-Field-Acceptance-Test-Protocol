@@ -28,7 +28,7 @@ export const CATEGORIES: CategoryDef[] = [
     id: "drn",
     title: "Each of the five drones",
     summary:
-      "Propellers first, then deploy, fly, camera and gimbal (stabilization and night vision), and store every aircraft.",
+      "Propellers first, then deploy, fly, camera and gimbal (stabilization and thermal), and store every aircraft.",
   },
   {
     id: "bat",
@@ -361,25 +361,25 @@ export const TESTS: TestDef[] = [
     categoryId: "drn",
     category: "Each of the five drones",
     title: "Camera and gimbal",
-    why: "A hive without usable video, a gimbal that cannot hold the picture, or a night-vision camera that does not work, is not the product you are selling.",
+    why: "A hive without usable video, a gimbal that cannot hold the picture, or a thermal camera that does not work, is not the product you are selling.",
     description:
-      "For each drone, confirm live video, image quality, gimbal motion, orientation, the supported camera controls, gimbal stabilization, and the night-vision camera.",
+      "For each drone, confirm live video, image quality, gimbal motion, orientation, the supported camera controls, gimbal stabilization, and the thermal camera.",
     operatorDoes: [
       "Open live video for the airborne or on-pad drone.",
       "Pan/tilt the gimbal through its supported range. Take one still if the system supports it.",
       "Confirm picture is sharp enough for the mission type and that orientation matches the aircraft.",
       "Check gimbal stabilization: while the aircraft hovers or makes a small yaw, the horizon and look must stay steady. Stop if it hunts, lags, or follows the airframe.",
-      "Switch to the night-vision camera. Confirm the feed appears, is oriented correctly, and is usable (not black, not washed out). If this aircraft has no night-vision camera, mark N/A with that reason.",
+      "Switch to the thermal camera. Confirm the feed appears, is oriented correctly, and shows heat contrast (not a dead or flat frame). If this aircraft has no thermal camera, mark N/A with that reason.",
     ],
     procedure: [
       "Video appears without a long black screen.",
       "Gimbal follows commands. Horizon/orientation is correct.",
       "Controls that this configuration advertises actually work.",
       "Stabilization holds the picture when the airframe moves. No hunting, lag or drift.",
-      "Night-vision camera feed is live, oriented correctly and usable, or N/A with an engineering reason.",
+      "Thermal camera feed is live, oriented correctly and shows heat contrast, or N/A with an engineering reason.",
     ],
     expectedResult:
-      "Each drone delivers stable live video, correct gimbal/camera control, gimbal stabilization that holds the picture, and a working night-vision camera.",
+      "Each drone delivers stable live video, correct gimbal/camera control, gimbal stabilization that holds the picture, and a working thermal camera.",
     phase: "airborne",
     coverage: "drones",
     duration: "5–8 min per drone",

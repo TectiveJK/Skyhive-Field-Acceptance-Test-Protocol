@@ -94,11 +94,11 @@ assert(
       /stabilization/i.test(
         `${test.description} ${test.operatorDoes.join(" ")} ${test.expectedResult}`
       ) &&
-      /night[- ]vision/i.test(
+      /thermal/i.test(
         `${test.description} ${test.operatorDoes.join(" ")} ${test.expectedResult}`
       )
   ),
-  "DRN-05 must include gimbal stabilization and night vision"
+  "DRN-05 must include gimbal stabilization and thermal camera"
 )
 assert(TESTS.length === 20, "field subset must be 20 tests")
 
