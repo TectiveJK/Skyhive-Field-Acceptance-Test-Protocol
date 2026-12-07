@@ -11,7 +11,7 @@ export const CATEGORIES: CategoryDef[] = [
   {
     id: "phy",
     title: "Mechanical inspection",
-    summary: "Serial, visual check, gripper arms and e-stop, before power and the hive UI.",
+    summary: "Serial, visual inspection, and e-stop, before power and the hive UI.",
   },
   {
     id: "pwr",
@@ -109,43 +109,6 @@ export const TESTS: TestDef[] = [
     phase: "ground",
     coverage: "hive",
     duration: "15–20 min",
-  },
-  {
-    id: "SI-11",
-    categoryId: "phy",
-    category: "Mechanical inspection",
-    title: "Top surface cleanliness",
-    why: "Dirt or foreign objects on the top surface can foul a landing or a gripper.",
-    description:
-      "SKYHIVE PRE-FLIGHT SYSTEM INSPECTION step 1.1: is the top surface of the SkyHive free of dirt or other foreign objects?",
-    operatorDoes: [
-      "Walk the top surface of the hive.",
-      "Remove dirt and foreign objects, or fail the check if you cannot.",
-    ],
-    procedure: ["Step 1.1 — Top surface free of dirt or other foreign objects."],
-    expectedResult: "Top surface is clean. No dirt or foreign objects.",
-    phase: "ground",
-    coverage: "hive",
-    duration: "5 min",
-  },
-  {
-    id: "SI-12",
-    categoryId: "phy",
-    category: "Mechanical inspection",
-    title: "Drone gripper arms",
-    why: "A weak spring or broken gripper will drop or jam a drone.",
-    description:
-      "SKYHIVE PRE-FLIGHT SYSTEM INSPECTION step 1.2: check drone gripper arms. Springs OK? Parts intact? (REF Picture 1.1).",
-    operatorDoes: [
-      "Inspect each gripper arm against Picture 1.1.",
-      "Confirm springs are present and parts are intact.",
-      "Photograph any defect.",
-    ],
-    procedure: ["Step 1.2 — Gripper arms: springs OK, parts intact (REF Picture 1.1)."],
-    expectedResult: "Gripper arms are intact. Springs are serviceable.",
-    phase: "ground",
-    coverage: "hive",
-    duration: "5 min",
   },
   {
     id: "SI-13",

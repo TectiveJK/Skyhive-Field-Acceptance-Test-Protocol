@@ -57,7 +57,12 @@ assert(
   !TESTS.some((test) => test.id === "PWR-01"),
   "PWR-01 Cold startup must not be a separate test"
 )
+assert(
+  !TESTS.some((test) => test.id === "SI-11" || test.id === "SI-12"),
+  "SI-11 and SI-12 must not be separate tests"
+)
 assert(TESTS.some((test) => test.id === "PHY-UI"), "PHY-UI Open hive UI must remain")
+assert(TESTS.some((test) => test.id === "SI-13"), "SI-13 emergency buttons must remain")
 
 const fresh = createSession()
 assert(!canAccept(fresh), "new session must not be acceptable")

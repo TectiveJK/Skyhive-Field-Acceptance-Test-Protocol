@@ -807,7 +807,7 @@ function TestScreen({
 
   const test = base ? resolveTest(base, edits) : undefined
   const hideProcedureAndResult =
-    testId === "SI-10" || testId === "PHY-01" || testId === "SI-11"
+    testId === "SI-10" || testId === "PHY-01"
 
   function patchCopy(patch: ProtocolEdits[string]) {
     if (!base) return
