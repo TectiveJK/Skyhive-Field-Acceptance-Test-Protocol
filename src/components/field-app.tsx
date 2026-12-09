@@ -803,6 +803,7 @@ function TestScreen({
 }) {
   const base = TESTS.find((item) => item.id === testId)
   const index = TESTS.findIndex((item) => item.id === testId)
+  const previous = TESTS[index - 1]
   const next = TESTS[index + 1]
   const result = session.tests[testId]
   const briefed = briefingComplete(session)
@@ -1218,8 +1219,13 @@ function TestScreen({
       )}
 
       <div className="grid grid-cols-2 gap-3">
-        <Button variant="outline" className="h-14 rounded-2xl text-base" onClick={onBack}>
-          Test list
+        <Button
+          variant="outline"
+          className="h-14 rounded-2xl text-base"
+          disabled={!previous}
+          onClick={() => previous && onNext(previous.id)}
+        >
+          Previous test
         </Button>
         <Button
           className="h-14 rounded-2xl text-base"
