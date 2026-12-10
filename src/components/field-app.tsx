@@ -339,15 +339,17 @@ function HomeScreen({
       <header className="bg-navy px-5 pb-10 pt-[max(1.5rem,env(safe-area-inset-top))] text-white">
         <div className="mx-auto max-w-3xl">
         <div className="flex items-start justify-between gap-3">
-          <div className="flex min-w-0 flex-1 flex-wrap items-center gap-x-5 gap-y-2">
+          <div className="min-w-0 flex-1">
             <div className="flex items-center gap-3">
               <TectiveLogo size={52} />
               <p className="text-xs font-semibold tracking-[0.22em] text-white/60 uppercase">
                 Tective · Quality
               </p>
             </div>
-            <HeaderClock />
-            <WeatherStrip />
+            <div className="mt-3 flex flex-wrap items-center gap-x-6 gap-y-2">
+              <HeaderClock />
+              <WeatherStrip />
+            </div>
           </div>
           <div className="shrink-0 text-right">
             <p className="max-w-[16rem] truncate text-xs text-white/80">{operator.email}</p>
@@ -600,7 +602,7 @@ function SessionShell({
             <p className="truncate font-heading text-base font-semibold">
               {headerTitle(view)}
             </p>
-            <div className="mt-1 flex flex-wrap items-end gap-x-4 gap-y-1">
+            <div className="mt-1 flex flex-wrap items-center gap-x-5 gap-y-1">
               <HeaderClock compact />
               <WeatherStrip compact place={session.location} />
             </div>

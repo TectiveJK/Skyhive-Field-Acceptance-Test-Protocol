@@ -123,13 +123,16 @@ export function WeatherStrip({
 
   if (compact) {
     return (
-      <p className={className} title={weather.place}>
-        <span className="font-semibold text-white">{temp}</span> {weather.conditions}
-        <span className="mx-1.5 text-white/40">·</span>
-        {wind}
-        <span className="mx-1.5 text-white/40">·</span>
-        Sunrise {sunrise} · Sunset {sunset}
-      </p>
+      <div className={className} title={weather.place}>
+        <p>
+          <span className="font-semibold text-white">{temp}</span> {weather.conditions}
+          <span className="mx-1.5 text-white/40">·</span>
+          {wind}
+        </p>
+        <p className="mt-0.5 text-white/75">
+          Sunrise {sunrise} · Sunset {sunset}
+        </p>
+      </div>
     )
   }
 
