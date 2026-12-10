@@ -34,6 +34,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog"
 import { SignOutButton } from "@/components/sign-out-button"
+import { HeaderClock } from "@/components/header-clock"
 import { TectiveLogo } from "@/components/tective-logo"
 import { WeatherStrip } from "@/components/weather-strip"
 import { Input } from "@/components/ui/input"
@@ -345,6 +346,7 @@ function HomeScreen({
                 Tective · Quality
               </p>
             </div>
+            <HeaderClock />
             <WeatherStrip />
           </div>
           <div className="shrink-0 text-right">
@@ -598,7 +600,8 @@ function SessionShell({
             <p className="truncate font-heading text-base font-semibold">
               {headerTitle(view)}
             </p>
-            <div className="mt-0.5">
+            <div className="mt-1 flex flex-wrap items-end gap-x-4 gap-y-1">
+              <HeaderClock compact />
               <WeatherStrip compact place={session.location} />
             </div>
           </div>
