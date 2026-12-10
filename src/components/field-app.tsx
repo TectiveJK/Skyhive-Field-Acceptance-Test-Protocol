@@ -35,6 +35,7 @@ import {
 } from "@/components/ui/dialog"
 import { SignOutButton } from "@/components/sign-out-button"
 import { TectiveLogo } from "@/components/tective-logo"
+import { WeatherStrip } from "@/components/weather-strip"
 import { Input } from "@/components/ui/input"
 import { Textarea } from "@/components/ui/textarea"
 import { Checkbox } from "@/components/ui/checkbox"
@@ -337,13 +338,16 @@ function HomeScreen({
       <header className="bg-navy px-5 pb-10 pt-[max(1.5rem,env(safe-area-inset-top))] text-white">
         <div className="mx-auto max-w-3xl">
         <div className="flex items-start justify-between gap-3">
-          <div className="flex items-center gap-3">
-            <TectiveLogo size={52} />
-            <p className="text-xs font-semibold tracking-[0.22em] text-white/60 uppercase">
-              Tective · Quality
-            </p>
+          <div className="flex min-w-0 flex-1 flex-wrap items-center gap-x-5 gap-y-2">
+            <div className="flex items-center gap-3">
+              <TectiveLogo size={52} />
+              <p className="text-xs font-semibold tracking-[0.22em] text-white/60 uppercase">
+                Tective · Quality
+              </p>
+            </div>
+            <WeatherStrip />
           </div>
-          <div className="text-right">
+          <div className="shrink-0 text-right">
             <p className="max-w-[16rem] truncate text-xs text-white/80">{operator.email}</p>
             <SignOutButton className="h-auto px-0 text-xs text-white/70 hover:bg-transparent hover:text-white" />
           </div>
@@ -594,6 +598,9 @@ function SessionShell({
             <p className="truncate font-heading text-base font-semibold">
               {headerTitle(view)}
             </p>
+            <div className="mt-0.5">
+              <WeatherStrip compact place={session.location} />
+            </div>
           </div>
           <div className="text-right">
             <p className="font-mono text-lg font-semibold tabular-nums">
@@ -752,6 +759,10 @@ function UnitScreen({
               onChange={(event) => patch("location", event.target.value)}
               placeholder="Site / airfield"
             />
+            <span className="text-xs text-muted-foreground">
+              Used for the weather next to the Tective logo. If this is empty, the app uses
+              this device’s location.
+            </span>
           </Field>
         </div>
         <Field label="Field test engineer">
