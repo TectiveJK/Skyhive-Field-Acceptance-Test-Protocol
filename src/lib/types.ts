@@ -89,6 +89,7 @@ export interface TestResult {
   notes: string
   evidence: string
   photos: TestPhoto[]
+  checklist: boolean[]
   completedAt: string | null
 }
 

@@ -3,6 +3,7 @@ import {
   applyAcceptanceGate,
   canAccept,
   createSession,
+  nextOpenTest,
 } from "../src/lib/session"
 import { DRONE_TESTS, TESTS } from "../src/lib/tests"
 import type { ResultStatus, Session } from "../src/lib/types"
@@ -232,5 +233,11 @@ const liftsOpen = {
   liftPositions: fresh.liftPositions.map((slot) => ({ ...slot, result: null })),
 }
 assert(!canAccept(liftsOpen), "incomplete lift positions must block PHY-02 pass")
+
+const resumeFresh = createSession()
+assert(nextOpenTest(resumeFresh)?.id === "PKG-01", "new records resume at the first open test after SI-10")
+const resumeMid = setTest(resumeFresh, "PKG-01", "pass")
+assert(nextOpenTest(resumeMid)?.id === "SI-13", "resume walks to the next open test")
+assert(nextOpenTest(passAll(resumeFresh)) === null, "a complete record has no next open test")
 
 console.log("acceptance gate: all checks passed")

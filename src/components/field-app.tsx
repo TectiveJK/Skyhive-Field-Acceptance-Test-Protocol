@@ -15,14 +15,24 @@ import {
   ArrowLeft,
   ClipboardCheck,
   Download,
+  EllipsisVertical,
   MapPin,
   Plane,
   Plus,
   Printer,
+  Search,
   ShieldAlert,
   Trash2,
 } from "lucide-react"
 import { Button } from "@/components/ui/button"
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog"
 import { SignOutButton } from "@/components/sign-out-button"
 import { TectiveLogo } from "@/components/tective-logo"
 import { Input } from "@/components/ui/input"
@@ -38,6 +48,7 @@ import {
   briefingComplete,
   canAccept,
   createSession,
+  nextOpenTest,
   progress,
   sellReady,
   touch,
@@ -111,6 +122,10 @@ export function FieldApp({ operator }: { operator: Operator }) {
 
   const session = sessions.find((item) => item.id === activeId) ?? null
 
+  useEffect(() => {
+    window.scrollTo({ top: 0, left: 0, behavior: "instant" })
+  }, [view, activeId])
+
   function persist(nextSession: Session): boolean {
     const updated = applyAcceptanceGate(
       touch({ ...nextSession, savedBy: operator.email })
@@ -142,9 +157,9 @@ export function FieldApp({ operator }: { operator: Operator }) {
     setView({ name: "unit" })
   }
 
-  function openSession(id: string) {
+  function openSession(id: string, testId?: string) {
     setActiveId(id)
-    setView({ name: "tests" })
+    setView(testId ? { name: "test", testId } : { name: "tests" })
     void fetchReport(id).then((fresh) => {
       if (!fresh) return
       setSessions((current) => {
@@ -227,7 +242,12 @@ export function FieldApp({ operator }: { operator: Operator }) {
         />
       )}
       {view.name === "signoff" && (
-        <SignoffScreen session={session} onChange={persist} onReport={() => setView({ name: "report" })} />
+        <SignoffScreen
+          session={session}
+          onChange={persist}
+          onReport={() => setView({ name: "report" })}
+          onOpenTest={(testId) => setView({ name: "test", testId })}
+        />
       )}
       {view.name === "report" && (
         <ReportScreen session={session} onBack={() => setView({ name: "signoff" })} />
@@ -268,6 +288,15 @@ function ArchiveBanner({ archive }: { archive: ArchiveState }) {
   )
 }
 
+function unitDisposition(item: Session) {
+  const ready = sellReady(item)
+  if (item.signoff.disposition === "accepted") return "Accepted"
+  if (item.signoff.disposition === "rejected") return "Rejected"
+  if (item.signoff.disposition === "pending") return "Pending retest"
+  if (ready.ready) return "Ready to accept"
+  return "Still open"
+}
+
 function HomeScreen({
   operator,
   sessions,
@@ -280,9 +309,29 @@ function HomeScreen({
   sessions: Session[]
   archive: ArchiveState
   onStart: () => void
-  onOpen: (id: string) => void
+  onOpen: (id: string, testId?: string) => void
   onRemove: (id: string) => void
 }) {
+  const [query, setQuery] = useState("")
+  const [filter, setFilter] = useState<"all" | "open" | "accepted">("all")
+  const [menuId, setMenuId] = useState<string | null>(null)
+  const [deleteId, setDeleteId] = useState<string | null>(null)
+
+  const filtered = sessions
+    .slice()
+    .sort(
+      (a, b) =>
+        new Date(b.updatedAt).getTime() - new Date(a.updatedAt).getTime()
+    )
+    .filter((item) => {
+      const haystack = `${item.hiveSerial} ${item.location} ${item.engineer}`.toLowerCase()
+      if (query.trim() && !haystack.includes(query.trim().toLowerCase())) return false
+      const accepted = item.signoff.disposition === "accepted"
+      if (filter === "accepted") return accepted
+      if (filter === "open") return !accepted
+      return true
+    })
+
   return (
     <div className="min-h-dvh bg-paper pb-10">
       <header className="bg-navy px-5 pb-10 pt-[max(1.5rem,env(safe-area-inset-top))] text-white">
@@ -329,6 +378,38 @@ function HomeScreen({
 
       <main className="mx-auto max-w-3xl px-5 pt-6">
         <ArchiveBanner archive={archive} />
+        {sessions.length > 0 ? (
+          <div className="mt-4 space-y-3">
+            <label className="relative block">
+              <Search className="pointer-events-none absolute top-1/2 left-4 size-4 -translate-y-1/2 text-navy/40" />
+              <Input
+                className="h-12 rounded-2xl bg-white pl-11"
+                value={query}
+                onChange={(event) => setQuery(event.target.value)}
+                placeholder="Search serial, site, or engineer"
+              />
+            </label>
+            <div className="flex flex-wrap gap-2">
+              {(
+                [
+                  ["all", "All"],
+                  ["open", "Still open"],
+                  ["accepted", "Accepted"],
+                ] as const
+              ).map(([id, label]) => (
+                <Button
+                  key={id}
+                  type="button"
+                  variant={filter === id ? "default" : "outline"}
+                  className="h-10 rounded-full px-4"
+                  onClick={() => setFilter(id)}
+                >
+                  {label}
+                </Button>
+              ))}
+            </div>
+          </div>
+        ) : null}
         {sessions.length === 0 ? (
           <div className="mt-4 rounded-3xl border border-dashed border-navy/20 bg-white p-8 text-center">
             <ClipboardCheck className="mx-auto size-10 text-navy/40" />
@@ -338,60 +419,81 @@ function HomeScreen({
               Engineering and management can open it from any signed-in Tective device.
             </p>
           </div>
+        ) : filtered.length === 0 ? (
+          <div className="mt-4 rounded-3xl border border-dashed border-navy/20 bg-white p-8 text-center">
+            <p className="font-medium text-navy">No units match</p>
+            <p className="mt-1 text-sm text-muted-foreground">
+              Clear the search or switch the filter to see the rest of the archive.
+            </p>
+          </div>
         ) : (
           <ul className="mt-4 space-y-3">
-            {sessions.map((item) => {
+            {filtered.map((item) => {
               const stats = progress(item)
-              const ready = sellReady(item)
-              const disposition =
-                item.signoff.disposition === "accepted"
-                  ? "Accepted"
-                  : item.signoff.disposition === "rejected"
-                    ? "Rejected"
-                    : item.signoff.disposition === "pending"
-                      ? "Pending retest"
-                      : ready.ready
-                        ? "Ready to accept"
-                        : "Not accepted"
+              const disposition = unitDisposition(item)
+              const next = nextOpenTest(item)
+              const accepted = item.signoff.disposition === "accepted"
               return (
                 <li key={item.id}>
-                  <div className="flex items-stretch overflow-hidden rounded-3xl bg-white shadow-sm ring-1 ring-navy/10">
-                    <button
-                      type="button"
-                      onClick={() => onOpen(item.id)}
-                      className="flex min-h-24 flex-1 touch-manipulation flex-col items-start px-5 py-4 text-left"
-                    >
-                      <span className="font-heading text-lg font-semibold text-navy">
-                        {item.hiveSerial || "Unserialised hive"}
-                      </span>
-                      <span className="mt-1 flex flex-wrap gap-x-3 gap-y-1 text-sm text-muted-foreground">
-                        <span>{item.testDate || "No date"}</span>
-                        <span>{item.location || "No location"}</span>
-                        <span>
-                          {stats.done}/{stats.total} tests · {stats.passed} pass
+                  <div className="rounded-3xl bg-white shadow-sm ring-1 ring-navy/10">
+                    <div className="flex items-stretch">
+                      <button
+                        type="button"
+                        onClick={() => onOpen(item.id)}
+                        className="flex min-h-24 flex-1 touch-manipulation flex-col items-start px-5 py-4 text-left"
+                      >
+                        <span className="font-heading text-lg font-semibold text-navy">
+                          {item.hiveSerial || "Unserialised hive"}
                         </span>
-                        <span className={ready.ready ? "text-navy" : "text-fail"}>
-                          {disposition}
+                        <span className="mt-1 flex flex-wrap gap-x-3 gap-y-1 text-sm text-muted-foreground">
+                          <span>{item.testDate || "No date"}</span>
+                          <span>{item.location || "No location"}</span>
+                          <span>
+                            {stats.done}/{stats.total} tests · {stats.passed} pass
+                          </span>
+                          <span className={accepted || sellReady(item).ready ? "text-navy" : "text-fail"}>
+                            {disposition}
+                          </span>
+                          {item.savedBy ? <span>Saved by {item.savedBy}</span> : null}
                         </span>
-                        {item.savedBy ? <span>Saved by {item.savedBy}</span> : null}
-                      </span>
-                    </button>
-                    <button
-                      type="button"
-                      aria-label="Delete record"
-                      className="touch-manipulation px-4 text-fail"
-                      onClick={() => {
-                        if (
-                          confirm(
-                            "Delete this SkyHive record from the Tective archive? Engineering will no longer see it on other devices."
-                          )
-                        ) {
-                          onRemove(item.id)
-                        }
-                      }}
-                    >
-                      <Trash2 className="size-5" />
-                    </button>
+                      </button>
+                      <div className="relative">
+                        <button
+                          type="button"
+                          aria-label="Record actions"
+                          className="touch-manipulation px-4 text-navy/50"
+                          onClick={() => setMenuId(menuId === item.id ? null : item.id)}
+                        >
+                          <EllipsisVertical className="size-5" />
+                        </button>
+                        {menuId === item.id ? (
+                          <div className="absolute top-12 right-3 z-10 min-w-44 rounded-2xl bg-white p-1 shadow-lg ring-1 ring-navy/10">
+                            <button
+                              type="button"
+                              className="flex w-full items-center gap-2 rounded-xl px-3 py-3 text-left text-sm text-fail"
+                              onClick={() => {
+                                setMenuId(null)
+                                setDeleteId(item.id)
+                              }}
+                            >
+                              <Trash2 className="size-4" />
+                              Delete record
+                            </button>
+                          </div>
+                        ) : null}
+                      </div>
+                    </div>
+                    {next ? (
+                      <div className="border-t border-navy/10 px-4 py-3">
+                        <Button
+                          type="button"
+                          className="h-11 w-full rounded-xl text-sm"
+                          onClick={() => onOpen(item.id, next.id)}
+                        >
+                          Continue {next.id} · {next.title}
+                        </Button>
+                      </div>
+                    ) : null}
                   </div>
                 </li>
               )
@@ -409,6 +511,31 @@ function HomeScreen({
           </p>
         </aside>
       </main>
+
+      <Dialog open={deleteId !== null} onOpenChange={(open) => !open && setDeleteId(null)}>
+        <DialogContent className="sm:max-w-sm">
+          <DialogHeader>
+            <DialogTitle>Delete this SkyHive record?</DialogTitle>
+            <DialogDescription>
+              Engineering will no longer see it on other devices. This cannot be undone.
+            </DialogDescription>
+          </DialogHeader>
+          <DialogFooter>
+            <Button variant="outline" className="h-11" onClick={() => setDeleteId(null)}>
+              Keep record
+            </Button>
+            <Button
+              className="h-11 bg-fail text-white hover:bg-fail/90"
+              onClick={() => {
+                if (deleteId) onRemove(deleteId)
+                setDeleteId(null)
+              }}
+            >
+              Delete
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   )
 }
@@ -428,6 +555,7 @@ function SessionShell({
 }) {
   const stats = progress(session)
   const hideNav = view.name === "report"
+  const testView = view.name === "test"
 
   return (
     <div className="min-h-dvh bg-paper">
@@ -435,15 +563,28 @@ function SessionShell({
         <div className="mx-auto flex max-w-4xl items-center gap-3 px-4 py-3">
           <Button
             variant="ghost"
-            size="icon-lg"
-            className="text-white hover:bg-white/10 hover:text-white"
+            className="h-11 shrink-0 px-3 text-sm text-white hover:bg-white/10 hover:text-white"
             onClick={() => {
               if (view.name === "test") onView({ name: "tests" })
               else if (view.name === "report") onView({ name: "signoff" })
+              else if (view.name === "briefing") onView({ name: "unit" })
+              else if (view.name === "signoff") onView({ name: "tests" })
+              else if (view.name === "tests") onView({ name: "unit" })
               else onHome()
             }}
           >
-            <ArrowLeft className="size-5" />
+            <ArrowLeft className="size-4" />
+            {view.name === "unit"
+              ? "All units"
+              : view.name === "test"
+                ? "Tests"
+                : view.name === "report"
+                  ? "Sign-off"
+                  : view.name === "signoff"
+                    ? "Tests"
+                    : view.name === "briefing"
+                      ? "Unit"
+                      : "Unit"}
           </Button>
           <TectiveLogo size={28} />
           <div className="min-w-0 flex-1">
@@ -469,7 +610,7 @@ function SessionShell({
         </div>
       </header>
 
-      <div className={hideNav ? "pb-8" : "pb-28"}>{children}</div>
+      <div className={hideNav ? "pb-8" : testView ? "pb-44" : "pb-28"}>{children}</div>
 
       {!hideNav && (
         <nav className="fixed inset-x-0 bottom-0 z-20 border-t border-navy/10 bg-white/95 pb-[env(safe-area-inset-bottom)] backdrop-blur">
@@ -723,6 +864,9 @@ function TestsScreen({
   onOpen: (testId: string) => void
 }) {
   const briefed = briefingComplete(session)
+  const stats = progress(session)
+  const next = nextOpenTest(session)
+  const blockers = acceptanceBlockers(session)
   const grouped = CATEGORIES.map((category) => ({
     ...category,
     tests: TESTS.filter((test) => test.categoryId === category.id),
@@ -730,6 +874,32 @@ function TestsScreen({
 
   return (
     <main className="mx-auto max-w-3xl space-y-6 px-4 py-5">
+      <section className="rounded-3xl bg-navy p-5 text-white">
+        <p className="text-xs tracking-[0.18em] text-white/60 uppercase">This hive</p>
+        <p className="mt-2 font-heading text-2xl font-semibold">
+          {stats.remaining === 0
+            ? "All tests closed"
+            : `${stats.remaining} still open`}
+        </p>
+        <p className="mt-1 text-sm text-white/70">
+          {stats.done}/{stats.total} closed · {stats.passed} pass · {stats.failed} fail · {stats.blocked} blocked
+        </p>
+        {next ? (
+          <Button
+            className="mt-4 h-12 w-full rounded-2xl bg-white text-navy hover:bg-white/90"
+            onClick={() => onOpen(next.id)}
+          >
+            Continue {next.id} · {next.title}
+          </Button>
+        ) : blockers.length > 0 ? (
+          <Button
+            className="mt-4 h-12 w-full rounded-2xl bg-white text-navy hover:bg-white/90"
+            onClick={() => onOpen(blockers[0].testId ?? TESTS[0].id)}
+          >
+            Open first blocker
+          </Button>
+        ) : null}
+      </section>
       {!briefed && (
         <div className="flex items-start gap-3 rounded-2xl bg-blocked-soft p-4 text-sm text-blocked">
           <ShieldAlert className="mt-0.5 size-5 shrink-0" />
@@ -742,6 +912,7 @@ function TestsScreen({
         const closed = category.tests.filter(
           (test) => session.tests[test.id]?.status
         ).length
+        const openHere = category.tests.find((test) => !session.tests[test.id]?.status)
         return (
           <section key={category.id}>
             <div className="mb-2 flex items-end justify-between gap-3">
@@ -758,12 +929,17 @@ function TestsScreen({
             <ul className="space-y-2">
               {category.tests.map((test) => {
                 const result = session.tests[test.id]
+                const upNext = next?.id === test.id
                 return (
                   <li key={test.id}>
                     <button
                       type="button"
                       onClick={() => onOpen(test.id)}
-                      className="flex w-full min-h-20 touch-manipulation items-center gap-3 rounded-2xl bg-white px-4 py-3 text-left shadow-sm ring-1 ring-navy/10"
+                      className={`flex w-full min-h-20 touch-manipulation items-center gap-3 rounded-2xl px-4 py-3 text-left shadow-sm ring-1 ${
+                        upNext
+                          ? "bg-pass-soft ring-pass/40"
+                          : "bg-white ring-navy/10"
+                      }`}
                     >
                       <span className="w-16 shrink-0 font-mono text-xs font-semibold text-navy/70">
                         {test.id}
@@ -771,7 +947,11 @@ function TestsScreen({
                       <span className="min-w-0 flex-1">
                         <span className="block font-medium text-navy">{test.title}</span>
                         <span className="block text-xs text-muted-foreground">
-                          {test.duration}
+                          {upNext
+                            ? "Up next"
+                            : openHere?.id === test.id
+                              ? "Open in this group"
+                              : test.duration}
                           {test.phase === "airborne" ? " · airborne" : ""}
                         </span>
                       </span>
@@ -816,10 +996,12 @@ function TestScreen({
   const [doesDraft, setDoesDraft] = useState("")
   const [procedureDraft, setProcedureDraft] = useState("")
   const [resultDraft, setResultDraft] = useState("")
+  const [editProtocol, setEditProtocol] = useState(false)
 
   useEffect(() => {
     setEdits(loadProtocolEdits())
     setSection(null)
+    setEditProtocol(false)
   }, [testId])
 
   const test = base ? resolveTest(base, edits) : undefined
@@ -919,8 +1101,31 @@ function TestScreen({
     onChange(nextSession)
   }
 
+  function setChecklist(stepIndex: number, checked: boolean) {
+    if (!test) return
+    const steps = test.operatorDoes
+    const current = [...(result.checklist ?? [])]
+    while (current.length < steps.length) current.push(false)
+    current[stepIndex] = checked
+    onChange({
+      ...session,
+      tests: { ...session.tests, [testId]: { ...result, checklist: current } },
+    })
+  }
+
+  const gridResult =
+    test.coverage === "drones" ||
+    test.coverage === "lifts" ||
+    test.coverage === "carousel"
+  const showResultPad = test.id !== "SI-10" && !gridResult
+  const ticked = result.checklist ?? []
+
   return (
     <main className="mx-auto max-w-3xl space-y-5 px-4 py-5">
+      <p className="text-sm text-muted-foreground">
+        Test {index + 1} of {TESTS.length}
+        {test.phase === "airborne" ? " · airborne" : ""}
+      </p>
       {test.phase === "airborne" && !briefed && (
         <div className="rounded-2xl bg-fail-soft p-4 text-sm text-fail">
           Briefing is not complete. Do not fly this test until the field briefing is ticked.
@@ -941,162 +1146,14 @@ function TestScreen({
           </div>
         )}
 
-      <EditableProtocolSection
-        title="Why this test"
-        titleClassName="text-xs font-semibold tracking-[0.18em] text-navy/50 uppercase"
-        editing={section === "why"}
-        onEdit={() => {
-          setWhyDraft(test.why)
-          setDescriptionDraft(test.description)
-          setSection("why")
-        }}
-        onCancel={() => setSection(null)}
-        onSave={() =>
-          patchCopy({
-            why: whyDraft.trim() || test.why,
-            description: descriptionDraft.trim() || test.description,
-          })
-        }
-        onRestore={() => {
-          setWhyDraft(base.why)
-          setDescriptionDraft(base.description)
-          patchCopy({ why: base.why, description: base.description })
-        }}
-        editor={
-          <>
-            <Textarea
-              className="min-h-24"
-              value={whyDraft}
-              onChange={(event) => setWhyDraft(event.target.value)}
-              placeholder="Why this test"
-            />
-            <Textarea
-              className="min-h-24"
-              value={descriptionDraft}
-              onChange={(event) => setDescriptionDraft(event.target.value)}
-              placeholder="What to confirm"
-            />
-          </>
-        }
-      >
-        <p className="mt-2 text-base leading-relaxed text-navy">{test.why}</p>
-        <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
-          {test.description}
+      <section className="rounded-3xl border border-pass/30 bg-pass-soft p-5">
+        <p className="text-xs font-semibold tracking-[0.18em] text-pass uppercase">
+          Expected result
         </p>
-      </EditableProtocolSection>
-
-      {test.id === "DRN-01" ? <PropellerOrientationDiagram /> : null}
-      {test.id === "DRN-05" ? <GimbalScriptPanel /> : null}
-      {test.id === "PKG-01" ? <TrailerPeripherals /> : null}
-
-      <EditableProtocolSection
-        title="What you do"
-        titleClassName="font-heading text-lg font-semibold text-navy"
-        editing={section === "does"}
-        onEdit={() => {
-          setDoesDraft(test.operatorDoes.join("\n"))
-          setSection("does")
-        }}
-        onCancel={() => setSection(null)}
-        onSave={() =>
-          patchCopy({
-            operatorDoes: linesToList(doesDraft).length
-              ? linesToList(doesDraft)
-              : test.operatorDoes,
-          })
-        }
-        onRestore={() => {
-          setDoesDraft(base.operatorDoes.join("\n"))
-          patchCopy({ operatorDoes: base.operatorDoes })
-        }}
-        editor={
-          <Textarea
-            className="min-h-40"
-            value={doesDraft}
-            onChange={(event) => setDoesDraft(event.target.value)}
-            placeholder="One step per line"
-          />
-        }
-      >
-        <ol className="mt-3 list-decimal space-y-2 pl-5 text-sm leading-relaxed text-navy/90">
-          {test.operatorDoes.map((step) => (
-            <li key={step}>{step}</li>
-          ))}
-        </ol>
-      </EditableProtocolSection>
-
-      {!hideProcedureAndResult && (
-        <EditableProtocolSection
-          title="Expected procedure"
-          titleClassName="font-heading text-lg font-semibold text-navy"
-          editing={section === "procedure"}
-          onEdit={() => {
-            setProcedureDraft(test.procedure.join("\n"))
-            setSection("procedure")
-          }}
-          onCancel={() => setSection(null)}
-          onSave={() =>
-            patchCopy({
-              procedure: linesToList(procedureDraft).length
-                ? linesToList(procedureDraft)
-                : test.procedure,
-            })
-          }
-          onRestore={() => {
-            setProcedureDraft(base.procedure.join("\n"))
-            patchCopy({ procedure: base.procedure })
-          }}
-          editor={
-            <Textarea
-              className="min-h-40"
-              value={procedureDraft}
-              onChange={(event) => setProcedureDraft(event.target.value)}
-              placeholder="One step per line"
-            />
-          }
-        >
-          <ol className="mt-3 list-decimal space-y-2 pl-5 text-sm leading-relaxed text-navy/90">
-            {test.procedure.map((step) => (
-              <li key={step}>{step}</li>
-            ))}
-          </ol>
-        </EditableProtocolSection>
-      )}
-
-      {!hideProcedureAndResult && (
-        <EditableProtocolSection
-          title="Expected result"
-          titleClassName="font-heading text-lg font-semibold text-pass"
-          sectionClassName="rounded-3xl border border-pass/30 bg-pass-soft p-5"
-          editing={section === "result"}
-          onEdit={() => {
-            setResultDraft(test.expectedResult)
-            setSection("result")
-          }}
-          onCancel={() => setSection(null)}
-          onSave={() =>
-            patchCopy({
-              expectedResult: resultDraft.trim() || test.expectedResult,
-            })
-          }
-          onRestore={() => {
-            setResultDraft(base.expectedResult)
-            patchCopy({ expectedResult: base.expectedResult })
-          }}
-          editor={
-            <Textarea
-              className="min-h-28 bg-white"
-              value={resultDraft}
-              onChange={(event) => setResultDraft(event.target.value)}
-              placeholder="Expected result"
-            />
-          }
-        >
-          <p className="mt-2 text-sm leading-relaxed text-navy">
-            {test.expectedResult}
-          </p>
-        </EditableProtocolSection>
-      )}
+        <p className="mt-2 text-base leading-snug font-medium text-navy">
+          {test.expectedResult}
+        </p>
+      </section>
 
       {test.id.startsWith("SI-") && (
         <section className="rounded-3xl bg-navy p-5 text-white">
@@ -1122,6 +1179,85 @@ function TestScreen({
         </section>
       )}
 
+      {showResultPad && (
+        <section className="rounded-3xl bg-white p-5 shadow-sm ring-1 ring-navy/10">
+          <h2 className="mb-3 font-heading font-semibold text-navy">Result</h2>
+          <ResultPad value={result.status} onChange={setStatus} />
+          {result.status === "na" && !result.notes.trim() ? (
+            <p className="mt-3 text-sm text-fail">
+              N/A needs an engineering reason in notes before this unit can be accepted.
+            </p>
+          ) : null}
+        </section>
+      )}
+
+      {test.coverage === "drones" && (
+        <section className="rounded-3xl bg-white p-5 shadow-sm ring-1 ring-navy/10">
+          <div className="mb-3 flex items-center gap-2">
+            <Plane className="size-4 text-navy" />
+            <h2 className="font-heading font-semibold text-navy">Mark each drone</h2>
+          </div>
+          <p className="mb-3 text-sm text-muted-foreground">
+            Tap a drone to pass. Tap again to undo. Use ··· for Fail or Blocked — those
+            ask for confirmation. All five must pass.
+          </p>
+          <DroneResultRow
+            testId={test.id}
+            drones={session.drones.map((drone) => ({
+              id: drone.id,
+              result: drone.results[test.id] ?? null,
+            }))}
+            onChange={setDroneResult}
+          />
+        </section>
+      )}
+
+      {test.coverage === "lifts" && (
+        <section className="rounded-3xl bg-white p-5 shadow-sm ring-1 ring-navy/10">
+          <h2 className="mb-3 font-heading font-semibold text-navy">
+            Five drone slots
+          </h2>
+          <p className="mb-3 text-sm text-muted-foreground">
+            Tap a slot to pass. Tap again to undo. Use ··· for Fail or Blocked.
+          </p>
+          <PositionGrid items={session.liftPositions} onChange={setLift} />
+        </section>
+      )}
+
+      {test.coverage === "carousel" && (
+        <section className="rounded-3xl bg-white p-5 shadow-sm ring-1 ring-navy/10">
+          <h2 className="mb-3 font-heading font-semibold text-navy">
+            Fifteen carousel positions
+          </h2>
+          <p className="mb-3 text-sm text-muted-foreground">
+            Tap a position to pass. Tap again to undo. Use ··· for Fail or Blocked.
+          </p>
+          <PositionGrid items={session.carouselPositions} onChange={setCarousel} />
+        </section>
+      )}
+
+      <section className="rounded-3xl bg-white p-5 shadow-sm ring-1 ring-navy/10">
+        <h2 className="font-heading text-lg font-semibold text-navy">Do this</h2>
+        <ul className="mt-3 space-y-2">
+          {test.operatorDoes.map((step, stepIndex) => (
+            <li key={`${stepIndex}-${step.slice(0, 24)}`}>
+              <label className="flex min-h-14 touch-manipulation items-start gap-3 rounded-2xl bg-paper px-3 py-3">
+                <Checkbox
+                  className="mt-0.5 size-6"
+                  checked={ticked[stepIndex] === true}
+                  onCheckedChange={(value) => setChecklist(stepIndex, value === true)}
+                />
+                <span className="text-sm leading-relaxed text-navy">{step}</span>
+              </label>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      {test.id === "DRN-01" ? <PropellerOrientationDiagram /> : null}
+      {test.id === "DRN-05" ? <GimbalScriptPanel /> : null}
+      {test.id === "PKG-01" ? <TrailerPeripherals /> : null}
+
       {test.id === "GEN-01" && (
         <RegenPanel session={session} onChange={onChange} />
       )}
@@ -1142,44 +1278,6 @@ function TestScreen({
         />
       )}
 
-      {test.coverage === "drones" && (
-        <section className="rounded-3xl bg-white p-5 shadow-sm ring-1 ring-navy/10">
-          <div className="mb-3 flex items-center gap-2">
-            <Plane className="size-4 text-navy" />
-            <h2 className="font-heading font-semibold text-navy">Mark each drone</h2>
-          </div>
-          <p className="mb-3 text-sm text-muted-foreground">
-            Tap to cycle Open → Pass → Fail → Blocked. All five must pass for this test to pass.
-          </p>
-          <DroneResultRow
-            testId={test.id}
-            drones={session.drones.map((drone) => ({
-              id: drone.id,
-              result: drone.results[test.id] ?? null,
-            }))}
-            onChange={setDroneResult}
-          />
-        </section>
-      )}
-
-      {test.coverage === "lifts" && (
-        <section className="rounded-3xl bg-white p-5 shadow-sm ring-1 ring-navy/10">
-          <h2 className="mb-3 font-heading font-semibold text-navy">
-            Five drone slots
-          </h2>
-          <PositionGrid items={session.liftPositions} onChange={setLift} />
-        </section>
-      )}
-
-      {test.coverage === "carousel" && (
-        <section className="rounded-3xl bg-white p-5 shadow-sm ring-1 ring-navy/10">
-          <h2 className="mb-3 font-heading font-semibold text-navy">
-            Fifteen carousel positions
-          </h2>
-          <PositionGrid items={session.carouselPositions} onChange={setCarousel} />
-        </section>
-      )}
-
       <TestPhotos
         photos={result.photos ?? []}
         onChange={(photos: TestPhoto[]) =>
@@ -1195,9 +1293,7 @@ function TestScreen({
 
       {test.id !== "SI-10" && (
         <section className="rounded-3xl bg-white p-5 shadow-sm ring-1 ring-navy/10">
-          <h2 className="mb-3 font-heading font-semibold text-navy">Result</h2>
-          <ResultPad value={result.status} onChange={setStatus} />
-          <div className="mt-4 grid gap-3">
+          <div className="grid gap-3">
             <Field label="Evidence / defect ID">
               <Input
                 className="h-12"
@@ -1218,22 +1314,210 @@ function TestScreen({
         </section>
       )}
 
-      <div className="grid grid-cols-2 gap-3">
-        <Button
-          variant="outline"
-          className="h-14 rounded-2xl text-base"
-          disabled={!previous}
-          onClick={() => previous && onNext(previous.id)}
-        >
-          Previous test
-        </Button>
-        <Button
-          className="h-14 rounded-2xl text-base"
-          disabled={!next}
-          onClick={() => next && onNext(next.id)}
-        >
-          Next test
-        </Button>
+      <details className="rounded-3xl bg-white p-5 shadow-sm ring-1 ring-navy/10">
+        <summary className="cursor-pointer font-heading font-semibold text-navy">
+          Protocol notes (engineering)
+        </summary>
+        <p className="mt-2 text-sm text-muted-foreground">
+          Field operators can skip this. It holds the long why / procedure copy and the
+          editor used to change protocol text on this device.
+        </p>
+        <label className="mt-3 flex items-center gap-2 text-sm text-navy">
+          <Checkbox
+            checked={editProtocol}
+            onCheckedChange={(value) => setEditProtocol(value === true)}
+          />
+          Show protocol editor
+        </label>
+        <div className="mt-4 space-y-4">
+          {editProtocol ? (
+            <>
+              <EditableProtocolSection
+                title="Why this test"
+                titleClassName="text-xs font-semibold tracking-[0.18em] text-navy/50 uppercase"
+                editing={section === "why"}
+                onEdit={() => {
+                  setWhyDraft(test.why)
+                  setDescriptionDraft(test.description)
+                  setSection("why")
+                }}
+                onCancel={() => setSection(null)}
+                onSave={() =>
+                  patchCopy({
+                    why: whyDraft.trim() || test.why,
+                    description: descriptionDraft.trim() || test.description,
+                  })
+                }
+                onRestore={() => {
+                  setWhyDraft(base.why)
+                  setDescriptionDraft(base.description)
+                  patchCopy({ why: base.why, description: base.description })
+                }}
+                editor={
+                  <>
+                    <Textarea
+                      className="min-h-24"
+                      value={whyDraft}
+                      onChange={(event) => setWhyDraft(event.target.value)}
+                      placeholder="Why this test"
+                    />
+                    <Textarea
+                      className="min-h-24"
+                      value={descriptionDraft}
+                      onChange={(event) => setDescriptionDraft(event.target.value)}
+                      placeholder="What to confirm"
+                    />
+                  </>
+                }
+              >
+                <p className="mt-2 text-base leading-relaxed text-navy">{test.why}</p>
+                <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
+                  {test.description}
+                </p>
+              </EditableProtocolSection>
+              <EditableProtocolSection
+                title="What you do"
+                titleClassName="font-heading text-lg font-semibold text-navy"
+                editing={section === "does"}
+                onEdit={() => {
+                  setDoesDraft(test.operatorDoes.join("\n"))
+                  setSection("does")
+                }}
+                onCancel={() => setSection(null)}
+                onSave={() =>
+                  patchCopy({
+                    operatorDoes: linesToList(doesDraft).length
+                      ? linesToList(doesDraft)
+                      : test.operatorDoes,
+                  })
+                }
+                onRestore={() => {
+                  setDoesDraft(base.operatorDoes.join("\n"))
+                  patchCopy({ operatorDoes: base.operatorDoes })
+                }}
+                editor={
+                  <Textarea
+                    className="min-h-40"
+                    value={doesDraft}
+                    onChange={(event) => setDoesDraft(event.target.value)}
+                    placeholder="One step per line"
+                  />
+                }
+              >
+                <ol className="mt-3 list-decimal space-y-2 pl-5 text-sm leading-relaxed text-navy/90">
+                  {test.operatorDoes.map((step) => (
+                    <li key={step}>{step}</li>
+                  ))}
+                </ol>
+              </EditableProtocolSection>
+              {!hideProcedureAndResult && (
+                <EditableProtocolSection
+                  title="Expected procedure"
+                  titleClassName="font-heading text-lg font-semibold text-navy"
+                  editing={section === "procedure"}
+                  onEdit={() => {
+                    setProcedureDraft(test.procedure.join("\n"))
+                    setSection("procedure")
+                  }}
+                  onCancel={() => setSection(null)}
+                  onSave={() =>
+                    patchCopy({
+                      procedure: linesToList(procedureDraft).length
+                        ? linesToList(procedureDraft)
+                        : test.procedure,
+                    })
+                  }
+                  onRestore={() => {
+                    setProcedureDraft(base.procedure.join("\n"))
+                    patchCopy({ procedure: base.procedure })
+                  }}
+                  editor={
+                    <Textarea
+                      className="min-h-40"
+                      value={procedureDraft}
+                      onChange={(event) => setProcedureDraft(event.target.value)}
+                      placeholder="One step per line"
+                    />
+                  }
+                >
+                  <ol className="mt-3 list-decimal space-y-2 pl-5 text-sm leading-relaxed text-navy/90">
+                    {test.procedure.map((step) => (
+                      <li key={step}>{step}</li>
+                    ))}
+                  </ol>
+                </EditableProtocolSection>
+              )}
+              {!hideProcedureAndResult && (
+                <EditableProtocolSection
+                  title="Expected result"
+                  titleClassName="font-heading text-lg font-semibold text-pass"
+                  sectionClassName="rounded-3xl border border-pass/30 bg-pass-soft p-5"
+                  editing={section === "result"}
+                  onEdit={() => {
+                    setResultDraft(test.expectedResult)
+                    setSection("result")
+                  }}
+                  onCancel={() => setSection(null)}
+                  onSave={() =>
+                    patchCopy({
+                      expectedResult: resultDraft.trim() || test.expectedResult,
+                    })
+                  }
+                  onRestore={() => {
+                    setResultDraft(base.expectedResult)
+                    patchCopy({ expectedResult: base.expectedResult })
+                  }}
+                  editor={
+                    <Textarea
+                      className="min-h-28 bg-white"
+                      value={resultDraft}
+                      onChange={(event) => setResultDraft(event.target.value)}
+                      placeholder="Expected result"
+                    />
+                  }
+                >
+                  <p className="mt-2 text-sm leading-relaxed text-navy">
+                    {test.expectedResult}
+                  </p>
+                </EditableProtocolSection>
+              )}
+            </>
+          ) : (
+            <>
+              <p className="text-sm leading-relaxed text-navy">{test.why}</p>
+              <p className="text-sm leading-relaxed text-muted-foreground">
+                {test.description}
+              </p>
+              {!hideProcedureAndResult ? (
+                <ol className="list-decimal space-y-1 pl-5 text-sm text-navy/80">
+                  {test.procedure.map((step) => (
+                    <li key={step}>{step}</li>
+                  ))}
+                </ol>
+              ) : null}
+            </>
+          )}
+        </div>
+      </details>
+
+      <div className="fixed inset-x-0 bottom-[calc(3.5rem+env(safe-area-inset-bottom))] z-20 border-t border-navy/10 bg-paper/95 px-4 py-3 backdrop-blur">
+        <div className="mx-auto grid max-w-4xl grid-cols-2 gap-3">
+          <Button
+            variant="outline"
+            className="h-14 rounded-2xl text-base"
+            disabled={!previous}
+            onClick={() => previous && onNext(previous.id)}
+          >
+            Previous test
+          </Button>
+          <Button
+            className="h-14 rounded-2xl text-base"
+            disabled={!next}
+            onClick={() => next && onNext(next.id)}
+          >
+            Next test
+          </Button>
+        </div>
       </div>
     </main>
   )
@@ -1278,10 +1562,12 @@ function SignoffScreen({
   session,
   onChange,
   onReport,
+  onOpenTest,
 }: {
   session: Session
   onChange: (session: Session) => void
   onReport: () => void
+  onOpenTest: (testId: string) => void
 }) {
   const stats = progress(session)
   const batteries = batteryCoverage(session)
@@ -1336,16 +1622,26 @@ function SignoffScreen({
             Close or pass these mandatory items before anyone can mark the unit
             accepted.
           </p>
-          <ul className="mt-3 list-disc space-y-1 pl-5 text-sm text-navy">
-            {blockers.slice(0, 8).map((item, index) => (
-              <li key={`${item.testId ?? "general"}-${index}`}>{item.reason}</li>
+          <ul className="mt-3 space-y-2">
+            {blockers.map((item, index) => (
+              <li key={`${item.testId ?? "general"}-${index}`}>
+                {item.testId ? (
+                  <button
+                    type="button"
+                    className="flex w-full min-h-14 touch-manipulation items-center justify-between gap-3 rounded-2xl bg-white px-4 py-3 text-left text-sm text-navy shadow-sm ring-1 ring-fail/20"
+                    onClick={() => onOpenTest(item.testId as string)}
+                  >
+                    <span>{item.reason}</span>
+                    <span className="shrink-0 text-xs font-semibold text-fail">
+                      Open test
+                    </span>
+                  </button>
+                ) : (
+                  <p className="px-1 text-sm text-navy">{item.reason}</p>
+                )}
+              </li>
             ))}
           </ul>
-          {blockers.length > 8 ? (
-            <p className="mt-2 text-sm text-navy/70">
-              And {blockers.length - 8} more.
-            </p>
-          ) : null}
         </section>
       ) : null}
 

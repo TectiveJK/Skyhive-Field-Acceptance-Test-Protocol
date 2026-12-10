@@ -13,7 +13,14 @@ import type {
 } from "./types"
 
 function emptyResult(): TestResult {
-  return { status: null, notes: "", evidence: "", photos: [], completedAt: null }
+  return {
+    status: null,
+    notes: "",
+    evidence: "",
+    photos: [],
+    checklist: [],
+    completedAt: null,
+  }
 }
 
 function emptyBriefing(): Briefing {
@@ -123,6 +130,10 @@ export function briefingComplete(session: Session): boolean {
 
 export function testStatus(session: Session, testId: string): ResultStatus | null {
   return session.tests[testId]?.status ?? null
+}
+
+export function nextOpenTest(session: Session) {
+  return TESTS.find((test) => (session.tests[test.id]?.status ?? null) === null) ?? null
 }
 
 export function isClosed(status: ResultStatus | null): boolean {
@@ -332,7 +343,12 @@ export function normalizeSession(session: Session): Session {
   for (const test of TESTS) {
     const existing = session.tests[test.id]
     tests[test.id] = existing
-      ? { ...emptyResult(), ...existing, photos: existing.photos ?? [] }
+      ? {
+          ...emptyResult(),
+          ...existing,
+          photos: existing.photos ?? [],
+          checklist: existing.checklist ?? [],
+        }
       : emptyResult()
   }
   tests["SI-10"] = {
